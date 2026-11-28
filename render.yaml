@@ -8,7 +8,7 @@ services:
     healthCheckPath: /api/v1/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
-        value: prod,ldap
+        value: prod
       - key: PORT
         value: 8080
       - key: DB_URL
