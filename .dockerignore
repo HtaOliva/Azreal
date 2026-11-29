@@ -1,0 +1,19 @@
+# Exclude non-backend files from Docker build context for fast Vercel container builds
+.git
+.github
+.idea
+.vscode
+.vercel
+.env
+.env.local
+*.env
+docs
+frontend
+projeto-completo
+target
+backend/target
+backend/.idea
+backend/backend-runtime.err
+*.md
+render.yaml
+.gitleaks.toml
