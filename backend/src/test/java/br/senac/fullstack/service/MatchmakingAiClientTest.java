@@ -107,6 +107,8 @@ class MatchmakingAiClientTest {
         assertNotNull(prompt);
         assertTrue(prompt.contains("<DADOS_STARTUP>"));
         assertTrue(prompt.contains("</DADOS_STARTUP>"));
+        assertTrue(prompt.contains("Estagio Declarado:"));
+        assertTrue(prompt.contains("VERIFICACAO DE CONTRADICOES:"));
         assertTrue(prompt.contains("<DADOS_DESAFIO id=\"" + d.getId() + "\">"));
         assertTrue(prompt.contains("RNF06"));
         assertTrue(prompt.contains("NAO gere pontuacoes numericas ou percentuais"));

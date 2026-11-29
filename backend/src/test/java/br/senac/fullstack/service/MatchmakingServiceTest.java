@@ -427,4 +427,38 @@ class MatchmakingServiceTest {
 
         assertThrows(ResponseStatusException.class, () -> service.obterStartupPorEmail("naoexiste@test.com"));
     }
+
+    @Test
+    void detectarConflitoEMarcarPendenciaRevisaoNoCenarioContraditorio() {
+        AmbienteValidacao amb = criarAmbiente("PE", "Recife", "Saude");
+        DesafioValidacao d = criarDesafio(amb, ModalidadeTeste.REMOTO);
+        Startup startup = criarStartup("PE", "Recife", List.of(ModalidadeTeste.REMOTO));
+        startup.setEstagioAtual(Estagio.MVP_FUNCIONAL);
+        startup.setDescricao("Ainda estamos na fase de ideacao, apenas uma ideia no papel.");
+
+        List<DesafioRecomendadoDTO> resultado = matchmakingService.recomendarDesafios(startup, List.of(d));
+
+        assertEquals(1, resultado.size());
+        assertTrue(resultado.get(0).conflitoDetectado());
+        assertEquals("PENDENCIA_REVISAO", resultado.get(0).statusAnalise());
+        assertNotNull(resultado.get(0).motivoConflito());
+        assertTrue(resultado.get(0).motivoConflito().contains("MVP_FUNCIONAL"));
+    }
+
+    @Test
+    void diagnosticarExclusaoEValidarDadosMinimosParaCenariosIncompativelEInsuficiente() {
+        AmbienteValidacao ambSp = criarAmbiente("SP", "Sao Paulo", "Saude");
+        DesafioValidacao dSp = criarDesafio(ambSp, ModalidadeTeste.PRESENCIAL);
+        Startup startupPe = criarStartup("PE", "Recife", List.of(ModalidadeTeste.PRESENCIAL));
+
+        String motivoExclusao = matchmakingService.diagnosticarExclusao(startupPe, dSp);
+        assertNotNull(motivoExclusao);
+        assertTrue(motivoExclusao.contains("Localidade incompativel"));
+
+        Startup startupIncompleta = new Startup();
+        List<String> pendencias = matchmakingService.validarDadosMinimos(startupIncompleta);
+        assertEquals(2, pendencias.size());
+        assertTrue(pendencias.stream().anyMatch(p -> p.contains("Area de atuacao")));
+        assertTrue(pendencias.stream().anyMatch(p -> p.contains("Modalidades")));
+    }
 }
