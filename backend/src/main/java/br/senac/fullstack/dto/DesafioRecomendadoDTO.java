@@ -23,9 +23,22 @@ public record DesafioRecomendadoDTO(
         StatusDesafio status,
         LocalDateTime dataCriacao,
         String motivo,
-        String origemRecomendacao
+        String origemRecomendacao,
+        boolean conflitoDetectado,
+        String motivoConflito,
+        String statusAnalise
 ) {
     public static DesafioRecomendadoDTO de(DesafioAnonimoResponseDTO anonimo, String motivo, String origem) {
+        return de(anonimo, motivo, origem, false, null);
+    }
+
+    public static DesafioRecomendadoDTO de(
+            DesafioAnonimoResponseDTO anonimo,
+            String motivo,
+            String origem,
+            boolean conflitoDetectado,
+            String motivoConflito) {
+        String statusAnalise = conflitoDetectado ? "PENDENCIA_REVISAO" : "RECOMENDADO";
         return new DesafioRecomendadoDTO(
                 anonimo.id(),
                 anonimo.titulo(),
@@ -41,11 +54,23 @@ public record DesafioRecomendadoDTO(
                 anonimo.status(),
                 anonimo.dataCriacao(),
                 motivo,
-                origem
+                origem,
+                conflitoDetectado,
+                motivoConflito,
+                statusAnalise
         );
     }
 
     public static DesafioRecomendadoDTO de(DesafioValidacao desafio, String motivo, String origem) {
-        return de(DesafioAnonimoResponseDTO.fromEntity(desafio), motivo, origem);
+        return de(DesafioAnonimoResponseDTO.fromEntity(desafio), motivo, origem, false, null);
+    }
+
+    public static DesafioRecomendadoDTO de(
+            DesafioValidacao desafio,
+            String motivo,
+            String origem,
+            boolean conflitoDetectado,
+            String motivoConflito) {
+        return de(DesafioAnonimoResponseDTO.fromEntity(desafio), motivo, origem, conflitoDetectado, motivoConflito);
     }
 }
