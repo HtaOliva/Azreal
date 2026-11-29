@@ -190,6 +190,7 @@ class MatchmakingDiagnosticsCoverageTest {
         d.setId(UUID.randomUUID());
         d.setTitulo("Dor");
         d.setDescricaoProblema("Desc");
+        List<DesafioValidacao> desafios = List.of(d);
 
         // Resposta vazia
         RestClient.Builder b1 = RestClient.builder().baseUrl("https://generativelanguage.googleapis.com/v1beta");
@@ -197,7 +198,7 @@ class MatchmakingDiagnosticsCoverageTest {
         srv1.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"))
                 .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
         MatchmakingAiClient c1 = new MatchmakingAiClient(true, "k", b1.build(), mapper);
-        assertThrows(AiMatchmakingException.class, () -> c1.rankearComIa(s, List.of(d)));
+        assertThrows(AiMatchmakingException.class, () -> c1.rankearComIa(s, desafios));
 
         // Estrutura sem candidates
         RestClient.Builder b2 = RestClient.builder().baseUrl("https://generativelanguage.googleapis.com/v1beta");
@@ -205,7 +206,7 @@ class MatchmakingDiagnosticsCoverageTest {
         srv2.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"))
                 .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
         MatchmakingAiClient c2 = new MatchmakingAiClient(true, "k", b2.build(), mapper);
-        assertThrows(AiMatchmakingException.class, () -> c2.rankearComIa(s, List.of(d)));
+        assertThrows(AiMatchmakingException.class, () -> c2.rankearComIa(s, desafios));
 
         // Lista retornada sem IDs validos
         String invalidInner = mapper.writeValueAsString(List.of(
@@ -221,6 +222,6 @@ class MatchmakingDiagnosticsCoverageTest {
         srv3.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"))
                 .andRespond(withSuccess(geminiResp, MediaType.APPLICATION_JSON));
         MatchmakingAiClient c3 = new MatchmakingAiClient(true, "k", b3.build(), mapper);
-        assertThrows(AiMatchmakingException.class, () -> c3.rankearComIa(s, List.of(d)));
+        assertThrows(AiMatchmakingException.class, () -> c3.rankearComIa(s, desafios));
     }
 }
