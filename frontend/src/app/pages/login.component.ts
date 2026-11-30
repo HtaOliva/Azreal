@@ -134,14 +134,7 @@ export class LoginComponent {
         next: () => {
           this.submitting.set(false);
           this.toastService.show('Autenticação realizada com sucesso! Redirecionando...');
-          const perfil = this.authService.perfil();
-          const target =
-            perfil === 'ADMIN'
-              ? '/admin'
-              : perfil === 'AMBIENTE_VALIDACAO' ||
-                  (perfil === 'NONE' && this.accessRole() === 'ambiente')
-                ? '/ambiente/dashboard'
-                : '/startup/dashboard';
+          const target = this.resolvePostLoginRoute();
           void this.router.navigate([target]);
         },
         error: () => {
@@ -150,6 +143,20 @@ export class LoginComponent {
           this.toastService.show('Credenciais inválidas ou servidor indisponível.');
         }
       });
+  }
+
+  private resolvePostLoginRoute(): string {
+    const perfil = this.authService.perfil();
+    if (perfil === 'ADMIN') {
+      return '/admin';
+    }
+    if (
+      perfil === 'AMBIENTE_VALIDACAO' ||
+      (perfil === 'NONE' && this.accessRole() === 'ambiente')
+    ) {
+      return '/ambiente/dashboard';
+    }
+    return '/startup/dashboard';
   }
 
   onRegisterStartup(): void {
