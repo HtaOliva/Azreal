@@ -31,6 +31,7 @@ public class MatchmakingAiClient {
     private static final String DEFAULT_MODEL = "gemini-flash-latest";
     private static final String DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
     private static final int DEFAULT_TIMEOUT_MS = 5000;
+    private static final String SCHEMA_TYPE_STRING = "STRING";
     private static final String CONTEUDO_SANITIZADO = "[conteudo-sanitizado]";
     private static final Pattern PROMPT_INJECTION_PATTERN = Pattern.compile(
             "ignore[\\s\\w]+instructions?|system\\s*:|human\\s*:|\\[/?inst\\]",
