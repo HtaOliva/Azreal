@@ -6,51 +6,51 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR_BACKEND_URL/api/:path*"
+      "destination": "https://azreal-backend.vercel.app/api/:path*"
     },
     {
       "source": "/auth/:path*",
-      "destination": "https://YOUR_BACKEND_URL/auth/:path*"
+      "destination": "https://azreal-backend.vercel.app/auth/:path*"
     },
     {
       "source": "/me",
-      "destination": "https://YOUR_BACKEND_URL/me"
+      "destination": "https://azreal-backend.vercel.app/me"
     },
     {
       "source": "/usuarios/:path*",
-      "destination": "https://YOUR_BACKEND_URL/usuarios/:path*"
+      "destination": "https://azreal-backend.vercel.app/usuarios/:path*"
     },
     {
       "source": "/startups/:path*",
-      "destination": "https://YOUR_BACKEND_URL/startups/:path*"
+      "destination": "https://azreal-backend.vercel.app/startups/:path*"
     },
     {
       "source": "/ambientes-validacao/:path*",
-      "destination": "https://YOUR_BACKEND_URL/ambientes-validacao/:path*"
+      "destination": "https://azreal-backend.vercel.app/ambientes-validacao/:path*"
     },
     {
       "source": "/desafios/:path*",
-      "destination": "https://YOUR_BACKEND_URL/desafios/:path*"
+      "destination": "https://azreal-backend.vercel.app/desafios/:path*"
     },
     {
       "source": "/matchmaking/:path*",
-      "destination": "https://YOUR_BACKEND_URL/matchmaking/:path*"
+      "destination": "https://azreal-backend.vercel.app/matchmaking/:path*"
     },
     {
       "source": "/propostas-poc/:path*",
-      "destination": "https://YOUR_BACKEND_URL/propostas-poc/:path*"
+      "destination": "https://azreal-backend.vercel.app/propostas-poc/:path*"
     },
     {
       "source": "/termos/:path*",
-      "destination": "https://YOUR_BACKEND_URL/termos/:path*"
+      "destination": "https://azreal-backend.vercel.app/termos/:path*"
     },
     {
       "source": "/termos-piloto/:path*",
-      "destination": "https://YOUR_BACKEND_URL/termos-piloto/:path*"
+      "destination": "https://azreal-backend.vercel.app/termos-piloto/:path*"
     },
     {
       "source": "/registros-poc/:path*",
-      "destination": "https://YOUR_BACKEND_URL/registros-poc/:path*"
+      "destination": "https://azreal-backend.vercel.app/registros-poc/:path*"
     },
     {
       "source": "/(.*)",

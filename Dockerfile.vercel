@@ -1,0 +1,31 @@
+# ============================================================================
+# Azreal (POC-Match) Backend — Vercel Container Runtime (Java 21 LTS)
+# Multi-stage Maven build from repository root (preserves parent pom.xml)
+# ============================================================================
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS build
+WORKDIR /app
+
+# Copy root parent POM and backend POM first to leverage Docker layer cache
+COPY pom.xml .
+COPY backend/pom.xml backend/pom.xml
+RUN mvn -B -pl backend dependency:go-offline
+
+# Copy backend source and build executable JAR
+COPY backend/src backend/src
+RUN mvn -B -pl backend package -DskipTests -Dcheckstyle.skip=true
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+
+# Non-root user for container security
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+USER appuser
+
+COPY --from=build /app/backend/target/*.jar app.jar
+
+ENV PORT=8080
+EXPOSE 8080
+
+ENV SPRING_PROFILES_ACTIVE=prod
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+TieredCompilation -XX:TieredStopAtLevel=1"
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Dspring.profiles.active=${SPRING_PROFILES_ACTIVE:-prod} -Dserver.address=0.0.0.0 -Dserver.port=${PORT:-8080} -jar app.jar"]
