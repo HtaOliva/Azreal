@@ -183,10 +183,10 @@ public class MatchmakingAiClient {
                 "items", Map.of(
                         "type", "OBJECT",
                         "properties", Map.of(
-                                "desafioId", Map.of("type", "STRING"),
-                                "motivo", Map.of("type", "STRING"),
+                                "desafioId", Map.of("type", SCHEMA_TYPE_STRING),
+                                "motivo", Map.of("type", SCHEMA_TYPE_STRING),
                                 "conflitoDetectado", Map.of("type", "BOOLEAN"),
-                                "motivoConflito", Map.of("type", "STRING")
+                                "motivoConflito", Map.of("type", SCHEMA_TYPE_STRING)
                         ),
                         "required", List.of("desafioId", "motivo", "conflitoDetectado")
                 )
