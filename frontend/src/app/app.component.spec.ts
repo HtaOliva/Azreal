@@ -104,7 +104,8 @@ describe('Azreal App Shell & Core Services', () => {
     });
     expect(auth.perfil()).toBe('ADMIN');
     expect(sidebar['roleLabel']()).toBe('Administrador');
-    expect(sidebar['homeRoute']()).toBe('/startup/dashboard');
+    expect(sidebar['homeRoute']()).toBe('/admin');
+    expect(sidebar['showAmbienteNav']()).toBe(true);
 
     auth.setCurrentUser({
       id: 'u-4',

@@ -1,7 +1,12 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { StartupRequest, StartupResponse, StartupUpdateRequest } from '../models/azreal.model';
+import {
+  PageResponse,
+  StartupRequest,
+  StartupResponse,
+  StartupUpdateRequest
+} from '../models/azreal.model';
 
 @Injectable({ providedIn: 'root' })
 export class StartupService {
@@ -9,6 +14,11 @@ export class StartupService {
 
   listar(): Observable<StartupResponse[]> {
     return this.http.get<StartupResponse[]>('/startups');
+  }
+
+  listarPaginado(page = 0, size = 10): Observable<PageResponse<StartupResponse>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<PageResponse<StartupResponse>>('/startups/paginado', { params });
   }
 
   buscar(id: string): Observable<StartupResponse> {

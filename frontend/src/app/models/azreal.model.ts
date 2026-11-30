@@ -289,3 +289,88 @@ export interface RegistroOficialPocResponse {
   dataEmissao?: string;
   anonimo: boolean;
 }
+
+export interface PageResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+}
+
+export interface DesafioValidacaoUpdateRequest {
+  titulo?: string;
+  descricaoProblema?: string;
+  publicoAlvo?: string;
+  tamanhoAmostra?: number;
+  modalidade?: ModalidadeTeste;
+  duracaoMaxima?: number;
+  status?: StatusDesafio;
+}
+
+export type OrigemMatch = 'IA' | 'REGRAS';
+export type TipoAvaliadorMatch = 'STARTUP' | 'AMBIENTE_VALIDACAO';
+
+export interface AvaliacaoMatchRequest {
+  encaixeFezSentido: boolean;
+  notaQualidade: number;
+  comentario?: string;
+  origemMatch?: OrigemMatch;
+}
+
+export interface AvaliacaoMatchResponse {
+  id: string;
+  propostaPocId: string;
+  termoPilotoId?: string;
+  tipoAvaliador: TipoAvaliadorMatch;
+  usuarioResponsavel?: string;
+  encaixeFezSentido: boolean;
+  notaQualidade: number;
+  comentario?: string;
+  origemMatch?: OrigemMatch;
+  dataCriacao?: string;
+}
+
+export interface RegistroAuditoriaResponse {
+  id: string;
+  propostaPocId?: string;
+  termoPilotoId?: string;
+  statusAnterior?: StatusProposta;
+  statusNovo?: StatusProposta;
+  usuarioResponsavel?: string;
+  acao: string;
+  detalhes?: string;
+  dataHora?: string;
+}
+
+export type TipoVocabulario = 'TEMA' | 'SETOR';
+
+export interface TemaRequest {
+  nome: string;
+  descricao?: string;
+  ativo?: boolean;
+  tipo?: TipoVocabulario;
+}
+
+export interface TemaResponse {
+  id: string;
+  nome: string;
+  descricao?: string;
+  ativo: boolean;
+  dataCadastro?: string;
+  tipo?: TipoVocabulario;
+}
+
+export interface RegraPlataformaRequest {
+  texto: string;
+  ativo?: boolean;
+}
+
+export interface RegraPlataformaResponse {
+  id: string;
+  texto: string;
+  ativo: boolean;
+  dataAtualizacao?: string;
+}

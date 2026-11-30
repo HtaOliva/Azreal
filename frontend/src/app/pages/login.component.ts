@@ -134,11 +134,14 @@ export class LoginComponent {
         next: () => {
           this.submitting.set(false);
           this.toastService.show('Autenticação realizada com sucesso! Redirecionando...');
+          const perfil = this.authService.perfil();
           const target =
-            this.authService.perfil() === 'AMBIENTE_VALIDACAO' ||
-            (this.authService.perfil() === 'NONE' && this.accessRole() === 'ambiente')
-              ? '/ambiente/dashboard'
-              : '/startup/dashboard';
+            perfil === 'ADMIN'
+              ? '/admin'
+              : perfil === 'AMBIENTE_VALIDACAO' ||
+                  (perfil === 'NONE' && this.accessRole() === 'ambiente')
+                ? '/ambiente/dashboard'
+                : '/startup/dashboard';
           void this.router.navigate([target]);
         },
         error: () => {

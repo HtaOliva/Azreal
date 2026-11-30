@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { SidebarLayoutComponent } from '../components/sidebar-layout.component';
 import {
   Estagio,
@@ -7,6 +8,7 @@ import {
   PorteOrganizacao
 } from '../models/azreal.model';
 import { AmbienteValidacaoService } from '../services/ambiente-validacao.service';
+import { AuthApiService } from '../services/auth-api.service';
 import { AuthService } from '../services/auth.service';
 import { StartupService } from '../services/startup.service';
 import { ToastService } from '../services/toast.service';
@@ -20,6 +22,8 @@ import { ToastService } from '../services/toast.service';
 })
 export class PerfilComponent implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly authApi = inject(AuthApiService, { optional: true });
+  private readonly router = inject(Router, { optional: true });
   private readonly startupService = inject(StartupService);
   private readonly ambienteService = inject(AmbienteValidacaoService);
   private readonly toastService = inject(ToastService);
@@ -28,6 +32,9 @@ export class PerfilComponent implements OnInit {
   protected readonly displayName = this.authService.displayName;
   protected readonly loading = signal<boolean>(false);
   protected readonly saving = signal<boolean>(false);
+  protected readonly deleting = signal<boolean>(false);
+  protected readonly deleteModalOpen = signal<boolean>(false);
+  protected readonly confirmDeleteText = signal<string>('');
   protected readonly entityId = signal<string | null>(this.authService.entityId());
 
   // Startup fields
@@ -241,5 +248,40 @@ export class PerfilComponent implements OnInit {
           this.toastService.show(err.message || 'Não foi possível atualizar o perfil.');
         }
       });
+  }
+
+  openDeleteModal(): void {
+    this.confirmDeleteText.set('');
+    this.deleteModalOpen.set(true);
+  }
+
+  closeDeleteModal(): void {
+    this.deleteModalOpen.set(false);
+    this.confirmDeleteText.set('');
+  }
+
+  confirmarExclusaoConta(): void {
+    if (this.confirmDeleteText().trim().toUpperCase() !== 'EXCLUIR') {
+      this.toastService.show('Digite EXCLUIR para confirmar a exclusão da conta.');
+      return;
+    }
+    if (!this.authApi) {
+      return;
+    }
+
+    this.deleting.set(true);
+    this.authApi.excluirMinhaConta().subscribe({
+      next: () => {
+        this.deleting.set(false);
+        this.closeDeleteModal();
+        this.authService.clearToken();
+        this.toastService.show('Conta excluída e dados anonimizados conforme LGPD.');
+        void this.router?.navigate(['/login']);
+      },
+      error: (err: Error) => {
+        this.deleting.set(false);
+        this.toastService.show(err.message || 'Não foi possível excluir a conta.');
+      }
+    });
   }
 }
