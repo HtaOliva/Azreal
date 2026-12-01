@@ -4,10 +4,15 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { SidebarLayoutComponent } from '../components/sidebar-layout.component';
 import { SlotsBannerComponent } from '../components/slots-banner.component';
-import { DesafioValidacaoResponse, PropostaPocResponse } from '../models/azreal.model';
+import {
+  DesafioValidacaoResponse,
+  PropostaPocResponse,
+  RegraPlataformaResponse
+} from '../models/azreal.model';
 import { AuthService } from '../services/auth.service';
 import { DesafioService } from '../services/desafio.service';
 import { PropostaPocService } from '../services/proposta-poc.service';
+import { RegraPlataformaService } from '../services/regra-plataforma.service';
 import { ToastService } from '../services/toast.service';
 
 @Component({
@@ -23,6 +28,7 @@ export class PropostaPocComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly desafioService = inject(DesafioService);
   private readonly propostaService = inject(PropostaPocService);
+  private readonly regraService = inject(RegraPlataformaService, { optional: true });
   private readonly toastService = inject(ToastService);
 
   protected readonly maxSlots = 3;
@@ -32,6 +38,8 @@ export class PropostaPocComponent implements OnInit {
   protected readonly desafioId = signal<string>('');
   protected readonly desafio = signal<DesafioValidacaoResponse | null>(null);
   protected readonly propostas = signal<PropostaPocResponse[]>([]);
+  protected readonly termoModeloAtivo = signal<RegraPlataformaResponse | null>(null);
+  protected readonly termoModalOpen = signal<boolean>(false);
   protected readonly modalOpen = signal<boolean>(true);
   protected readonly submitting = signal<boolean>(false);
 
@@ -80,10 +88,14 @@ export class PropostaPocComponent implements OnInit {
             catchError(() => of(null))
           )
         : of(null),
-      minhas: this.propostaService.listarMinhas(startupId).pipe(catchError(() => of([])))
-    }).subscribe(({ desafio, minhas }) => {
+      minhas: this.propostaService.listarMinhas(startupId).pipe(catchError(() => of([]))),
+      termoModelo: this.regraService
+        ? this.regraService.obterAtivo().pipe(catchError(() => of(null)))
+        : of(null)
+    }).subscribe(({ desafio, minhas, termoModelo }) => {
       this.desafio.set(desafio);
       this.propostas.set(minhas);
+      this.termoModeloAtivo.set(termoModelo);
     });
   }
 

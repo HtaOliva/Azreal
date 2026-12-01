@@ -3,7 +3,7 @@
     <div>
       <h1 class="page-title">Olá, {{ displayName() }}!</h1>
       <p class="page-subtitle">
-        Gerencie seus desafios anônimos publicados e avalie as propostas de POC recebidas.
+        Gerencie seus desafios anônimos publicados e avalie as propostas de POC recebidas (prazo de 5 dias úteis PE).
       </p>
     </div>
     <button type="button" class="btn btn-primary" (click)="openNovoDesafio()">
@@ -12,7 +12,7 @@
   </header>
 
   <div class="section-divider">
-    <span class="section-label">Seus Desafios Publicados</span>
+    <span class="section-label">Seus Desafios Publicados (Editar • Inativar)</span>
     <div class="section-line"></div>
   </div>
 
@@ -31,13 +31,30 @@
               @if (desafio.duracaoMaxima) {
                 • Duração máx.: {{ desafio.duracaoMaxima }} dias
               }
+              @if (desafio.tamanhoAmostra) {
+                • Amostra: {{ desafio.tamanhoAmostra }}
+              }
             </span>
           </div>
-          @if (desafio.ativo) {
-            <span class="badge badge-success">Ativo (Anônimo)</span>
-          } @else {
-            <span class="badge badge-neutral">Inativo</span>
-          }
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            @if (desafio.ativo) {
+              <span class="badge badge-success">Ativo (Anônimo)</span>
+            } @else {
+              <span class="badge badge-neutral">Inativo</span>
+            }
+            <button type="button" class="btn btn-outline btn-sm" (click)="openEditarDesafio(desafio)">
+              Editar
+            </button>
+            @if (desafio.ativo) {
+              <button
+                type="button"
+                class="btn btn-danger-outline btn-sm"
+                (click)="openInativarDesafio(desafio)"
+              >
+                Inativar
+              </button>
+            }
+          </div>
         </div>
       }
     }
@@ -58,8 +75,11 @@
         <div class="poc-card-header">
           @if (proposta.status === 'PENDENTE') {
             <span class="badge badge-warning">PENDENTE</span>
+            <span class="badge badge-warning">{{ formatPrazo(proposta.prazoRespostaAmbiente) }}</span>
           } @else if (proposta.status === 'EM_TESTE') {
-            <span class="badge badge-success">EM TESTE — Termo de Piloto Assinado</span>
+            <span class="badge badge-success">MATCH ACEITO — Contato Liberado</span>
+          } @else if (proposta.status === 'POC_CONCLUIDA') {
+            <span class="badge badge-success">CONFIRMADA PELO PARCEIRO</span>
           } @else {
             <span class="badge badge-neutral">{{ proposta.status }}</span>
           }
@@ -90,25 +110,70 @@
               class="btn btn-primary"
               (click)="openAceitarModal(proposta)"
             >
-              ACEITAR E GERAR TERMO
+              ACEITAR MATCH E LIBERAR CONTATO
             </button>
+          </div>
+        } @else if (proposta.status === 'EM_TESTE' || proposta.status === 'POC_CONCLUIDA' || proposta.status === 'POC_NAO_CONFIRMADA') {
+          <div class="card-actions-bar">
+            @if (avaliados()[proposta.id]) {
+              <span class="badge badge-success">Match avaliado</span>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="openAvaliarMatchModal(proposta)"
+              >
+                AVALIAR QUALIDADE DO MATCH
+              </button>
+            }
           </div>
         }
       </section>
     }
+
+    @if (totalPages() > 1) {
+      <nav class="pagination-bar" aria-label="Paginação da fila de propostas">
+        <button
+          type="button"
+          class="btn btn-outline"
+          [disabled]="page() === 0 || loading()"
+          (click)="irParaPagina(page() - 1)"
+        >
+          Anterior
+        </button>
+        <span class="pagination-info">
+          Página {{ page() + 1 }} de {{ totalPages() }} ({{ totalElements() }} propostas)
+        </span>
+        <button
+          type="button"
+          class="btn btn-outline"
+          [disabled]="page() + 1 >= totalPages() || loading()"
+          (click)="irParaPagina(page() + 1)"
+        >
+          Próxima
+        </button>
+      </nav>
+    }
   }
 </app-sidebar-layout>
 
-<!-- Modal: Novo Desafio -->
-<div class="modal-backdrop" [class.open]="activeModal() === 'novoDesafio'">
-  <dialog class="modal-box" [open]="activeModal() === 'novoDesafio'" aria-labelledby="novoDesafioModalTitle">
+<!-- Modal: Novo / Editar Desafio (RF05) -->
+<div class="modal-backdrop" [class.open]="activeModal() === 'novoDesafio' || activeModal() === 'editarDesafio'">
+  <dialog
+    class="modal-box"
+    [open]="activeModal() === 'novoDesafio' || activeModal() === 'editarDesafio'"
+    aria-labelledby="desafioModalTitle"
+  >
     <div class="modal-header">
-      <h3 id="novoDesafioModalTitle" class="modal-title">
-        Publicar Novo Desafio de Validação
+      <h3 id="desafioModalTitle" class="modal-title">
+        {{ activeModal() === 'editarDesafio' ? 'Editar Desafio de Validação' : 'Publicar Novo Desafio de Validação' }}
       </h3>
       <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
     </div>
-    <form (ngSubmit)="publicarDesafio()">
+    <p class="privacy-notice" style="margin-bottom: 14px;">
+      Sua razão social e contatos ficam ocultos para as startups até você aceitar uma proposta.
+    </p>
+    <form (ngSubmit)="activeModal() === 'editarDesafio' ? salvarEdicaoDesafio() : publicarDesafio()">
       <div class="form-group">
         <label class="form-label" for="novoDesafioTitulo">Título do Problema Operacional</label>
         <input
@@ -136,39 +201,91 @@
         ></textarea>
       </div>
       <div class="form-group">
-        <label class="form-label" for="novoDesafioModalidade">Modalidade</label>
-        <select
-          id="novoDesafioModalidade"
-          name="modalidade"
+        <label class="form-label" for="novoDesafioPublico">Público-Alvo / Equipe Envolvida (opcional)</label>
+        <input
+          id="novoDesafioPublico"
+          name="publicoAlvo"
+          type="text"
           class="form-control"
-          [ngModel]="novaModalidade()"
-          (ngModelChange)="novaModalidade.set($event)"
-        >
-          <option value="REMOTO">Remoto</option>
-          <option value="HIBRIDO">Híbrido</option>
-          <option value="PRESENCIAL">Presencial</option>
-        </select>
+          placeholder="Ex: 25 operadores do setor de logística"
+          [ngModel]="novoPublicoAlvo()"
+          (ngModelChange)="novoPublicoAlvo.set($event)"
+        />
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="novoDesafioModalidade">Modalidade</label>
+          <select
+            id="novoDesafioModalidade"
+            name="modalidade"
+            class="form-control"
+            [ngModel]="novaModalidade()"
+            (ngModelChange)="novaModalidade.set($event)"
+          >
+            <option value="REMOTO">Remoto</option>
+            <option value="HIBRIDO">Híbrido</option>
+            <option value="PRESENCIAL">Presencial</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="novoDesafioDuracao">Duração Máxima (dias)</label>
+          <input
+            id="novoDesafioDuracao"
+            name="duracaoMaxima"
+            type="number"
+            min="5"
+            max="90"
+            class="form-control"
+            [ngModel]="novaDuracao()"
+            (ngModelChange)="novaDuracao.set($event)"
+          />
+        </div>
       </div>
       <div class="form-group">
-        <label class="form-label" for="novoDesafioDuracao">Duração Máxima (dias)</label>
+        <label class="form-label" for="novoDesafioAmostra">Tamanho da Amostra (opcional)</label>
         <input
-          id="novoDesafioDuracao"
-          name="duracaoMaxima"
+          id="novoDesafioAmostra"
+          name="tamanhoAmostra"
           type="number"
-          min="5"
-          max="90"
+          min="1"
           class="form-control"
-          [ngModel]="novaDuracao()"
-          (ngModelChange)="novaDuracao.set($event)"
+          placeholder="Ex: 100"
+          [ngModel]="novoTamanhoAmostra()"
+          (ngModelChange)="novoTamanhoAmostra.set($event ? +$event : null)"
         />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" (click)="closeModal()">Cancelar</button>
         <button type="submit" class="btn btn-primary" [disabled]="submitting()">
-          {{ submitting() ? 'Publicando...' : 'Publicar Desafio Anônimo' }}
+          {{ submitting() ? 'Salvando...' : (activeModal() === 'editarDesafio' ? 'Salvar Alterações' : 'Publicar Desafio Anônimo') }}
         </button>
       </div>
     </form>
+  </dialog>
+</div>
+
+<!-- Modal: Inativar Desafio (RF05) -->
+<div class="modal-backdrop" [class.open]="activeModal() === 'inativarDesafio'">
+  <dialog class="modal-box" [open]="activeModal() === 'inativarDesafio'" aria-labelledby="inativarModalTitle">
+    <div class="modal-header">
+      <h3 id="inativarModalTitle" class="modal-title">Inativar Desafio de Validação?</h3>
+      <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
+    </div>
+    <p class="page-subtitle" style="margin-bottom: 16px;">
+      O desafio <strong>{{ selectedDesafio()?.titulo }}</strong> deixará de aparecer para novas startups no matchmaking.
+      Propostas já recebidas continuam normalmente na sua fila.
+    </p>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" (click)="closeModal()">Cancelar</button>
+      <button
+        type="button"
+        class="btn btn-danger"
+        [disabled]="submitting()"
+        (click)="confirmarInativacaoDesafio()"
+      >
+        {{ submitting() ? 'Inativando...' : 'Confirmar Inativação' }}
+      </button>
+    </div>
   </dialog>
 </div>
 
@@ -218,23 +335,23 @@
   </dialog>
 </div>
 
-<!-- Modal: Aceitar e Gerar Termo -->
+<!-- Modal: Aceitar Match e Liberar Contato -->
 <div class="modal-backdrop" [class.open]="activeModal() === 'aceitar'">
   <dialog class="modal-box" [open]="activeModal() === 'aceitar'" aria-labelledby="aceitarModalTitle">
     <div class="modal-header">
       <h3 id="aceitarModalTitle" class="modal-title">
-        Aceitar Proposta e Gerar Termo de Piloto
+        Aceitar Proposta e Liberar Contato
       </h3>
       <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
     </div>
-    <p style="margin-bottom: 12px;">Ao confirmar o aceite:</p>
+    <p style="margin-bottom: 12px;">Ao confirmar o match:</p>
     <ul style="padding-left: 20px; margin-bottom: 16px; color: var(--color-text-muted);">
       <li>
-        Os campos de escopo ({{ selectedProposta()?.duracaoSugeridaDias }} dias) e métrica
-        ({{ selectedProposta()?.metricaValidacao }}) serão congelados no <strong>Termo de Piloto</strong>;
+        O resumo proposto ({{ selectedProposta()?.duracaoSugeridaDias }} dias, métrica:
+        {{ selectedProposta()?.metricaValidacao }}) ficará registrado como referência da conexão;
       </li>
-      <li>A identidade do ambiente será revelada à startup;</li>
-      <li>Os canais de contato mútuos serão liberados imediatamente.</li>
+      <li>A identidade do ambiente será revelada à startup e os contatos mútuos serão liberados;</li>
+      <li>A condução de uma eventual POC ocorre diretamente entre as partes — a Azreal não executa nem emite certificados de POC.</li>
     </ul>
     <div class="modal-footer">
       <button type="button" class="btn btn-outline" (click)="closeModal()">Cancelar</button>
@@ -244,8 +361,79 @@
         [disabled]="submitting()"
         (click)="confirmarAceite()"
       >
-        {{ submitting() ? 'Gerando Termo...' : 'Assinar Termo e Revelar Identidade' }}
+        {{ submitting() ? 'Confirmando Match...' : 'Confirmar Match e Revelar Identidade' }}
       </button>
     </div>
+  </dialog>
+</div>
+
+<!-- Modal: Avaliar Qualidade do Match (RF21) -->
+<div class="modal-backdrop" [class.open]="activeModal() === 'avaliarMatch'">
+  <dialog class="modal-box" [open]="activeModal() === 'avaliarMatch'" aria-labelledby="ambMatchModalTitle">
+    <div class="modal-header">
+      <h3 id="ambMatchModalTitle" class="modal-title">Avaliação do Matchmaking — Visão Ambiente</h3>
+      <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
+    </div>
+    <form (ngSubmit)="enviarAvaliacaoMatch()">
+      <div class="form-group">
+        <span class="form-label">1. O encaixe entre problema e solução fez sentido? *</span>
+        <div class="role-selector-grid">
+          <label class="role-option" [class.selected]="matchEncaixeFezSentido()">
+            <input
+              type="radio"
+              name="ambMatchFit"
+              [checked]="matchEncaixeFezSentido()"
+              (change)="matchEncaixeFezSentido.set(true)"
+            />
+            <span>Sim, fez sentido</span>
+          </label>
+          <label class="role-option" [class.selected]="!matchEncaixeFezSentido()">
+            <input
+              type="radio"
+              name="ambMatchFit"
+              [checked]="!matchEncaixeFezSentido()"
+              (change)="matchEncaixeFezSentido.set(false)"
+            />
+            <span>Não fez sentido</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">2. Nota da qualidade do match (1 a 5) *</span>
+        <div class="rating-scale" role="radiogroup" aria-label="Nota de 1 a 5">
+          @for (nota of notasOpcoes; track nota) {
+            <button
+              type="button"
+              class="rating-btn"
+              [class.selected]="matchNotaQualidade() === nota"
+              (click)="matchNotaQualidade.set(nota)"
+            >
+              {{ nota }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ambMatchComentario">3. Comentário (opcional)</label>
+        <textarea
+          id="ambMatchComentario"
+          name="ambMatchComentario"
+          class="form-control"
+          rows="3"
+          placeholder="Registre observações sobre a qualidade da recomendação..."
+          [ngModel]="matchComentario()"
+          (ngModelChange)="matchComentario.set($event)"
+        ></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" (click)="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Enviando...' : 'Enviar Avaliação' }}
+        </button>
+      </div>
+    </form>
   </dialog>
 </div>

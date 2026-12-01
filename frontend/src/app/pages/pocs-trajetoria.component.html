@@ -1,9 +1,10 @@
 <app-sidebar-layout>
   <header class="page-header">
     <div>
-      <h1 class="page-title">Minhas POCs e Trajetória</h1>
+      <h1 class="page-title">Meus Matches e Registros</h1>
       <p class="page-subtitle">
-        Acompanhe seus pilotos em andamento, termos assinados e registros oficiais de tração.
+        Acompanhe conexões aceitas, trilha de auditoria e registros verificáveis confirmados pelo ambiente parceiro.
+        A Azreal atua exclusivamente no matchmaking — a condução da POC ocorre diretamente entre as partes.
       </p>
     </div>
     @if (perfil() !== 'AMBIENTE_VALIDACAO') {
@@ -11,128 +12,297 @@
     }
   </header>
 
-  <div class="section-divider">
-    <span class="section-label">Ativas e Pendentes</span>
-    <div class="section-line"></div>
+  <div class="tabs-bar" role="tablist" aria-label="Abas de Matches e Registros">
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'ativas'"
+      [attr.aria-selected]="activeTab() === 'ativas'"
+      (click)="activeTab.set('ativas')"
+    >
+      Matches e Pendentes ({{ ativasEPendentes().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'encerradas'"
+      [attr.aria-selected]="activeTab() === 'encerradas'"
+      (click)="activeTab.set('encerradas')"
+    >
+      Encerradas ({{ encerradas().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'portfolio'"
+      [attr.aria-selected]="activeTab() === 'portfolio'"
+      (click)="activeTab.set('portfolio')"
+    >
+      Registros Verificáveis ({{ registros().length }})
+    </button>
   </div>
 
-  @if (loading() && ativasEPendentes().length === 0) {
-    <section class="card">
-      <p class="page-subtitle">Carregando POCs em andamento...</p>
-    </section>
-  } @else if (ativasEPendentes().length === 0) {
-    <section class="card">
-      <p class="page-subtitle">Nenhuma POC ativa ou pendente no momento.</p>
-    </section>
-  } @else {
-    @for (proposta of ativasEPendentes(); track proposta.id) {
-      <section class="card" style="margin-bottom: 16px;">
-        <div class="poc-card-header">
-          @if (proposta.status === 'EM_TESTE') {
-            <span class="badge badge-warning">EM TESTE (Termo de Piloto Ativo)</span>
-            <span class="badge badge-lavender">Identidade Revelada</span>
-          } @else {
-            <span class="badge badge-neutral">AGUARDANDO AVALIAÇÃO</span>
-            <span class="badge badge-lavender">{{ proposta.duracaoSugeridaDias }} dias</span>
-          }
-        </div>
+  <!-- ABA: MATCHES E PENDENTES -->
+  @if (activeTab() === 'ativas') {
+    <div class="section-divider">
+      <span class="section-label">Matches Aceitos e Propostas Pendentes</span>
+      <div class="section-line"></div>
+    </div>
 
-        @if (termoDaProposta(proposta.id); as termo) {
-          <h2 class="poc-partner-highlight">
-            Piloto com: {{ termo.nomeFantasia || termo.razaoSocial || 'Parceiro Revelado' }}
-          </h2>
-        } @else {
-          <h2 class="poc-partner-highlight">Proposta: {{ proposta.escopoTeste }}</h2>
-        }
-
-        <div class="poc-meta-row">
-          <span><strong>Métrica:</strong> {{ proposta.metricaValidacao }}</span>
-          <span><strong>Duração:</strong> {{ proposta.duracaoSugeridaDias }} dias</span>
-          @if (termoDaProposta(proposta.id)?.emailContato; as email) {
-            <span><strong>Contato:</strong> {{ email }}</span>
-          }
-        </div>
-
-        <div class="progress-track" title="Piloto em andamento">
-          <div class="progress-fill" [style.width.%]="proposta.status === 'EM_TESTE' ? 60 : 20"></div>
-        </div>
-
-        <div class="card-actions-bar">
-          @if (proposta.status === 'EM_TESTE') {
-            <button type="button" class="btn btn-outline" (click)="openTermoModal(proposta)">
-              VER TERMO DE PILOTO
-            </button>
-            @if (perfil() === 'AMBIENTE_VALIDACAO') {
-              <button type="button" class="btn btn-primary" (click)="openConfirmacaoModal(proposta)">
-                CONFIRMAR EXECUÇÃO
-              </button>
-            } @else {
-              <button type="button" class="btn btn-primary" (click)="openEntregaModal(proposta)">
-                REGISTRAR ENTREGA FINAL
-              </button>
-            }
-          } @else {
-            <span style="font-size: 12px; color: var(--color-text-muted);">
-              Aguardando resposta do Ambiente de Validação.
-            </span>
-          }
-        </div>
+    @if (loading() && ativasEPendentes().length === 0) {
+      <section class="card">
+        <p class="page-subtitle">Carregando matches e propostas...</p>
       </section>
+    } @else if (ativasEPendentes().length === 0) {
+      <section class="card">
+        <p class="page-subtitle">Nenhum match ou proposta pendente no momento.</p>
+      </section>
+    } @else {
+      @for (proposta of ativasEPendentes(); track proposta.id) {
+        <section class="card" style="margin-bottom: 16px;">
+          <div class="poc-card-header">
+            @if (proposta.status === 'EM_TESTE') {
+              <span class="badge badge-success">MATCH ACEITO — Contato Liberado</span>
+              <span class="badge badge-lavender">Identidade Revelada</span>
+            } @else {
+              <span class="badge badge-neutral">AGUARDANDO AVALIAÇÃO</span>
+              <span class="badge badge-lavender">{{ proposta.duracaoSugeridaDias }} dias</span>
+            }
+          </div>
+
+          @if (termoDaProposta(proposta.id); as termo) {
+            <h2 class="poc-partner-highlight">
+              Conexão com: {{ termo.nomeFantasia || termo.razaoSocial || 'Parceiro Revelado' }}
+            </h2>
+          } @else {
+            <h2 class="poc-partner-highlight">Proposta: {{ proposta.escopoTeste }}</h2>
+          }
+
+          <div class="poc-meta-row">
+            <span><strong>Métrica sugerida:</strong> {{ proposta.metricaValidacao }}</span>
+            <span><strong>Duração sugerida:</strong> {{ proposta.duracaoSugeridaDias }} dias</span>
+            @if (proposta.prazoRespostaAmbiente && proposta.status === 'PENDENTE') {
+              <span><strong>Prazo (5 dias úteis PE):</strong> {{ formatData(proposta.prazoRespostaAmbiente) }}</span>
+            }
+            @if (termoDaProposta(proposta.id)?.emailContato; as email) {
+              <span><strong>Contato:</strong> {{ email }}</span>
+            }
+          </div>
+
+          @if (proposta.status === 'EM_TESTE') {
+            <p class="privacy-notice" style="margin: 10px 0 0;">
+              Match concluído! Startup e ambiente conduzem o teste de forma independente. Ao final, o parceiro pode confirmar a realização para gerar um registro verificável.
+            </p>
+          }
+
+          <div class="card-actions-bar">
+            <button type="button" class="btn btn-outline" (click)="openAuditoriaModal(proposta.id, proposta)">
+              TRILHA DE AUDITORIA
+            </button>
+            @if (proposta.status === 'EM_TESTE') {
+              <button type="button" class="btn btn-outline" (click)="openTermoModal(proposta)">
+                VER DADOS DA CONEXÃO
+              </button>
+              @if (perfil() === 'AMBIENTE_VALIDACAO') {
+                <button type="button" class="btn btn-primary" (click)="openConfirmacaoModal(proposta)">
+                  CONFIRMAR REALIZAÇÃO
+                </button>
+              } @else {
+                <button type="button" class="btn btn-primary" (click)="openEntregaModal(proposta)">
+                  INFORMAR CONCLUSÃO AO PARCEIRO
+                </button>
+              }
+            } @else {
+              @if (perfil() !== 'AMBIENTE_VALIDACAO') {
+                <button type="button" class="btn btn-danger-outline" (click)="openCancelarModal(proposta)">
+                  CANCELAR PROPOSTA
+                </button>
+              } @else {
+                <span style="font-size: 12px; color: var(--color-text-muted);">
+                  Aguardando resposta no Dashboard do Ambiente.
+                </span>
+              }
+            }
+          </div>
+        </section>
+      }
     }
   }
 
-  <div class="section-divider">
-    <span class="section-label">Histórico de Validação (Portfólio)</span>
-    <div class="section-line"></div>
-  </div>
+  <!-- ABA: ENCERRADAS (RF17 + RF21 + RNF08) -->
+  @if (activeTab() === 'encerradas') {
+    <div class="section-divider">
+      <span class="section-label">Histórico de Propostas Encerradas</span>
+      <div class="section-line"></div>
+    </div>
 
-  @if (registros().length === 0) {
-    <section class="card">
-      <p class="page-subtitle">Nenhum registro oficial de POC emitido ainda.</p>
-    </section>
-  } @else {
-    @for (reg of registros(); track reg.id) {
-      <section class="card" style="margin-bottom: 16px;">
-        <div class="poc-card-header">
-          <span class="badge badge-success">POC CONCLUÍDA - REGISTRO OFICIAL</span>
-          <span class="badge badge-neutral">Verificado pelo Parceiro</span>
-        </div>
-
-        <div class="poc-meta-row" style="margin-bottom: 8px;">
-          <span><strong>Escopo:</strong> {{ reg.escopoTestado }}</span>
-          <span><strong>Parceiro:</strong> {{ reg.nomeOrganizacao }}</span>
-          <span><strong>Métrica:</strong> {{ reg.metricaValidacao }}</span>
-          <span><strong>Avaliação:</strong> {{ formatAvaliacao(reg.avaliacaoMetrica) }}</span>
-        </div>
-
-        @if (reg.parecer) {
-          <blockquote class="parecer-quote">
-            Parecer do parceiro: "{{ reg.parecer }}"
-          </blockquote>
-        }
-
-        <div class="card-actions-bar">
-          <span style="font-size: 12px; color: var(--color-text-muted);">
-            Hash de Autenticidade: {{ reg.codigoVerificador }}
-          </span>
-          <button type="button" class="btn btn-secondary" (click)="openEvidenciaModal(reg)">
-            BAIXAR EVIDÊNCIA DE TRAÇÃO
-          </button>
-        </div>
+    @if (encerradas().length === 0) {
+      <section class="card">
+        <p class="page-subtitle">Nenhuma proposta encerrada (recusada, cancelada ou concluída) nesta página.</p>
       </section>
+    } @else {
+      @for (proposta of encerradas(); track proposta.id) {
+        <section class="card" style="margin-bottom: 16px;">
+          <div class="poc-card-header">
+            @if (proposta.status === 'POC_CONCLUIDA') {
+              <span class="badge badge-success">{{ formatStatus(proposta.status) }}</span>
+            } @else if (proposta.status === 'RECUSADA') {
+              <span class="badge badge-danger">{{ formatStatus(proposta.status) }}</span>
+            } @else {
+              <span class="badge badge-neutral">{{ formatStatus(proposta.status) }}</span>
+            }
+            <span class="badge badge-lavender">{{ proposta.duracaoSugeridaDias }} dias</span>
+          </div>
+
+          <h2 class="poc-partner-highlight">{{ proposta.escopoTeste }}</h2>
+
+          <div class="poc-meta-row">
+            <span><strong>Métrica:</strong> {{ proposta.metricaValidacao }}</span>
+            <span><strong>Enviada em:</strong> {{ formatData(proposta.dataCriacao) }}</span>
+          </div>
+
+          @if (proposta.motivoRecusa) {
+            <blockquote class="parecer-quote">
+              <strong>Motivo da recusa:</strong> {{ proposta.motivoRecusa }}
+            </blockquote>
+          }
+
+          <div class="card-actions-bar">
+            <button type="button" class="btn btn-outline" (click)="openAuditoriaModal(proposta.id, proposta)">
+              TRILHA DE AUDITORIA
+            </button>
+            @if (proposta.status === 'POC_CONCLUIDA' || proposta.status === 'POC_NAO_CONFIRMADA') {
+              @if (jaAvaliouMatch(proposta.id)) {
+                <span class="badge badge-success">Match avaliado</span>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="openAvaliarMatchModal(proposta.id, proposta)"
+                >
+                  AVALIAR QUALIDADE DO MATCH
+                </button>
+              }
+            }
+          </div>
+        </section>
+      }
     }
+  }
+
+  <!-- ABA: REGISTROS VERIFICÁVEIS CONFIRMADOS PELO PARCEIRO (RF20 + RF21) -->
+  @if (activeTab() === 'portfolio') {
+    <div class="section-divider">
+      <span class="section-label">Registros Verificáveis Confirmados pelo Parceiro</span>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="privacy-notice" style="margin-bottom: 16px;">
+      Estes registros refletem exclusivamente confirmações declaradas pelos Ambientes de Validação após o matchmaking.
+      A Azreal não executa nem certifica POCs; apenas preserva o código verificador público da declaração do parceiro.
+    </p>
+
+    @if (registros().length === 0) {
+      <section class="card">
+        <p class="page-subtitle">Nenhum registro confirmado pelo parceiro disponível ainda.</p>
+      </section>
+    } @else {
+      @for (reg of registros(); track reg.id) {
+        <section class="card" style="margin-bottom: 16px;">
+          <div class="poc-card-header">
+            <span class="badge badge-success">DECLARAÇÃO CONFIRMADA PELO PARCEIRO</span>
+            <span class="badge badge-neutral">Registro Verificável</span>
+          </div>
+
+          <div class="poc-meta-row" style="margin-bottom: 8px;">
+            <span><strong>Escopo informado:</strong> {{ reg.escopoTestado }}</span>
+            <span><strong>Parceiro declarante:</strong> {{ reg.nomeOrganizacao }}</span>
+            <span><strong>Métrica avaliada:</strong> {{ reg.metricaValidacao }}</span>
+            <span><strong>Avaliação do parceiro:</strong> {{ formatAvaliacao(reg.avaliacaoMetrica) }}</span>
+          </div>
+
+          @if (reg.parecer) {
+            <blockquote class="parecer-quote">
+              Parecer declarado pelo parceiro: "{{ reg.parecer }}"
+            </blockquote>
+          }
+
+          <div class="match-cta-banner">
+            <div>
+              <strong style="color: var(--color-secondary);">Como foi esse match? Avalie em 30 segundos</strong>
+              <p class="page-subtitle" style="margin: 2px 0 0;">
+                Seu retorno ajuda a calibrar a recomendação por IA e regras.
+              </p>
+            </div>
+            @if (jaAvaliouMatch(reg.propostaPocId)) {
+              <span class="badge badge-success">Match avaliado</span>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="openAvaliarMatchModal(reg.propostaPocId)"
+              >
+                Avaliar Match
+              </button>
+            }
+          </div>
+
+          <div class="card-actions-bar">
+            <span style="font-size: 12px; color: var(--color-text-muted);">
+              Código Verificador: <code>{{ reg.codigoVerificador }}</code>
+            </span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a [routerLink]="['/verificar-poc', reg.codigoVerificador]" class="btn btn-outline">
+                VERIFICAÇÃO PÚBLICA
+              </a>
+              <button type="button" class="btn btn-secondary" (click)="openEvidenciaModal(reg)">
+                VER / BAIXAR REGISTRO
+              </button>
+            </div>
+          </div>
+        </section>
+      }
+    }
+  }
+
+  <!-- PAGINAÇÃO (RNF01) -->
+  @if (activeTab() !== 'portfolio' && totalPages() > 1) {
+    <nav class="pagination-bar" aria-label="Paginação de propostas">
+      <button
+        type="button"
+        class="btn btn-outline"
+        [disabled]="page() === 0 || loading()"
+        (click)="irParaPagina(page() - 1)"
+      >
+        Anterior
+      </button>
+      <span class="pagination-info">
+        Página {{ page() + 1 }} de {{ totalPages() }} ({{ totalElements() }} registros)
+      </span>
+      <button
+        type="button"
+        class="btn btn-outline"
+        [disabled]="page() + 1 >= totalPages() || loading()"
+        (click)="irParaPagina(page() + 1)"
+      >
+        Próxima
+      </button>
+    </nav>
   }
 </app-sidebar-layout>
 
-<!-- Modal: Ver Termo de Piloto -->
+<!-- Modal: Ver Dados da Conexão / Match Aceito -->
 <div class="modal-backdrop" [class.open]="activeModal() === 'termo'">
   <dialog class="modal-box" style="max-width: 680px;" [open]="activeModal() === 'termo'" aria-labelledby="termoModalTitle">
     <div class="modal-header">
       <div>
-        <h3 id="termoModalTitle" class="modal-title">Termo de Piloto Assinado</h3>
+        <h3 id="termoModalTitle" class="modal-title">Resumo da Conexão (Match Aceito)</h3>
         @if (selectedTermo(); as termo) {
           <span style="font-size: 12px; color: var(--color-text-muted);">
-            Código de Registro: <strong>{{ termo.codigoTermo || ('TP-' + termo.id.substring(0, 8).toUpperCase()) }}</strong>
+            Código da Conexão: <strong>{{ termo.codigoTermo || ('TP-' + termo.id.substring(0, 8).toUpperCase()) }}</strong>
           </span>
         }
       </div>
@@ -143,12 +313,12 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
           <div>
             <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Startup (Proponente)</strong>
-            <p style="margin: 4px 0 0; font-weight: 600;">{{ termo.nomeStartup || 'TechPulse Soluções' }}</p>
+            <p style="margin: 4px 0 0; font-weight: 600;">{{ termo.nomeStartup || 'Startup Proponente' }}</p>
           </div>
           <div>
-            <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Organização Parceira</strong>
+            <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Ambiente de Validação</strong>
             <p style="margin: 4px 0 0; font-weight: 600;">
-              {{ termo.nomeFantasia || termo.razaoSocial || 'Parceiro Homologado' }}
+              {{ termo.nomeFantasia || termo.razaoSocial || 'Parceiro Revelado' }}
               @if (termo.setor) {
                 <span style="font-size: 12px; font-weight: normal; color: var(--color-text-muted);">({{ termo.setor }})</span>
               }
@@ -158,11 +328,11 @@
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
           <div>
-            <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Data e Hora do Aceite</strong>
+            <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Data e Hora do Match</strong>
             <p style="margin: 4px 0 0;">{{ formatDataHora(termo.dataCriacao) }}</p>
           </div>
           <div>
-            <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Contato do Parceiro</strong>
+            <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Contato do Ambiente</strong>
             <p style="margin: 4px 0 0;">
               {{ termo.emailContato || '-' }}
               @if (termo.telefoneContato) {
@@ -172,66 +342,187 @@
           </div>
         </div>
 
-        <div style="margin-bottom: 12px; background: rgba(0,0,0,0.02); padding: 8px 12px; border-radius: 6px; font-size: 12px;">
-          <strong>Signatários:</strong> Aceito previamente pela Startup ({{ termo.nomeStartup || 'TechPulse Soluções' }}) e homologado pelo Parceiro ({{ termo.nomeFantasia || termo.razaoSocial || 'Ambiente de Validação' }}).
-        </div>
-
         <hr style="border: 0; border-top: 1px solid var(--color-border); margin: 12px 0;" />
 
         <div style="margin-bottom: 12px;">
-          <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Escopo do Teste</strong>
+          <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Escopo Proposto</strong>
           <p style="margin: 4px 0 0;">{{ termo.escopoTeste }}</p>
         </div>
 
         <div style="margin-bottom: 12px;">
-          <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Duração do Piloto</strong>
+          <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Duração Sugerida</strong>
           <p style="margin: 4px 0 0;">
-            <strong>{{ termo.duracaoDias }} dias</strong> (de {{ formatData(termo.dataInicio || termo.dataCriacao) }} até {{ obterDataFim(termo) }})
+            <strong>{{ termo.duracaoDias }} dias</strong> (referência: {{ formatData(termo.dataInicio || termo.dataCriacao) }} até {{ obterDataFim(termo) }})
           </p>
         </div>
 
         <div style="margin-bottom: 12px;">
-          <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Métrica de Validação (Critério Mensurável)</strong>
+          <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Métrica Sugerida</strong>
           <p style="margin: 4px 0 0;">{{ termo.metricaValidacao }}</p>
         </div>
 
         @if (termo.responsabilidadesStartup) {
           <div style="margin-bottom: 12px;">
-            <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Responsabilidades da Startup</strong>
+            <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">O que a Startup oferece</strong>
             <p style="margin: 4px 0 0;">{{ termo.responsabilidadesStartup }}</p>
           </div>
         }
 
         @if (termo.responsabilidadesAmbiente) {
           <div style="margin-bottom: 12px;">
-            <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">Responsabilidades do Ambiente de Validação</strong>
+            <strong style="color: var(--color-text-muted); font-size: 11px; text-transform: uppercase;">O que a Startup precisa do Ambiente</strong>
             <p style="margin: 4px 0 0;">{{ termo.responsabilidadesAmbiente }}</p>
           </div>
         }
 
-        <div style="margin-top: 12px; padding: 8px 12px; background: rgba(0,0,0,0.03); border-radius: 6px; font-size: 12px; color: var(--color-text-muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <span>ID de Verificação: <code>{{ termo.id }}</code></span>
-          <span>Cláusula de Sigilo e LGPD ativa</span>
-        </div>
+        <p class="privacy-notice" style="margin: 12px 0 0;">
+          Aviso: A Azreal realiza apenas o matchmaking e a liberação de contatos. A plataforma não executa, gerencia ou assume responsabilidade pela realização da POC.
+        </p>
       </div>
     }
     <div class="modal-footer">
-      <button type="button" class="btn btn-primary" (click)="closeModal()">Fechar Documento</button>
+      <button type="button" class="btn btn-primary" (click)="closeModal()">Fechar</button>
     </div>
   </dialog>
 </div>
 
-<!-- Modal: Registrar Entrega Final -->
+<!-- Modal: Cancelar Proposta (RF14) -->
+<div class="modal-backdrop" [class.open]="activeModal() === 'cancelar'">
+  <dialog class="modal-box" [open]="activeModal() === 'cancelar'" aria-labelledby="cancelarModalTitle">
+    <div class="modal-header">
+      <h3 id="cancelarModalTitle" class="modal-title">Cancelar Proposta Pendente?</h3>
+      <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
+    </div>
+    <p class="page-subtitle" style="margin-bottom: 16px;">
+      Ao cancelar esta proposta antes do aceite do Ambiente de Validação, você libera imediatamente
+      <strong>1 das suas 3 vagas</strong> para enviar proposta a outro desafio. Esta ação não pode ser desfeita.
+    </p>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" (click)="closeModal()">Voltar</button>
+      <button
+        type="button"
+        class="btn btn-danger"
+        [disabled]="submitting()"
+        (click)="confirmarCancelamento()"
+      >
+        {{ submitting() ? 'Cancelando...' : 'Confirmar Cancelamento' }}
+      </button>
+    </div>
+  </dialog>
+</div>
+
+<!-- Modal: Avaliar Qualidade do Match (RF21) -->
+<div class="modal-backdrop" [class.open]="activeModal() === 'avaliarMatch'">
+  <dialog class="modal-box" [open]="activeModal() === 'avaliarMatch'" aria-labelledby="avaliarMatchModalTitle">
+    <div class="modal-header">
+      <h3 id="avaliarMatchModalTitle" class="modal-title">Avaliação da Qualidade do Match</h3>
+      <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
+    </div>
+    <form (ngSubmit)="enviarAvaliacaoMatch()">
+      <div class="form-group">
+        <span class="form-label">1. O encaixe entre problema e solução fez sentido? *</span>
+        <div class="role-selector-grid">
+          <label class="role-option" [class.selected]="matchEncaixeFezSentido()">
+            <input
+              type="radio"
+              name="matchFit"
+              [checked]="matchEncaixeFezSentido()"
+              (change)="matchEncaixeFezSentido.set(true)"
+            />
+            <span>Sim, fez sentido</span>
+          </label>
+          <label class="role-option" [class.selected]="!matchEncaixeFezSentido()">
+            <input
+              type="radio"
+              name="matchFit"
+              [checked]="!matchEncaixeFezSentido()"
+              (change)="matchEncaixeFezSentido.set(false)"
+            />
+            <span>Não fez sentido</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">2. Nota da qualidade do match (1 a 5) *</span>
+        <div class="rating-scale" role="radiogroup" aria-label="Nota de 1 a 5">
+          @for (nota of notasOpcoes; track nota) {
+            <button
+              type="button"
+              class="rating-btn"
+              [class.selected]="matchNotaQualidade() === nota"
+              (click)="matchNotaQualidade.set(nota)"
+            >
+              {{ nota }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="matchComentario">3. Comentário (opcional)</label>
+        <textarea
+          id="matchComentario"
+          name="matchComentario"
+          class="form-control"
+          rows="3"
+          placeholder="Conte brevemente como foi a aderência entre desafio e solução..."
+          [ngModel]="matchComentario()"
+          (ngModelChange)="matchComentario.set($event)"
+        ></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" (click)="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Enviando...' : 'Enviar Avaliação' }}
+        </button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
+<!-- Modal: Trilha de Auditoria Imutável (RNF08) -->
+<div class="modal-backdrop" [class.open]="activeModal() === 'auditoria'">
+  <dialog class="modal-box" style="max-width: 640px;" [open]="activeModal() === 'auditoria'" aria-labelledby="auditoriaModalTitle">
+    <div class="modal-header">
+      <div>
+        <h3 id="auditoriaModalTitle" class="modal-title">Trilha de Auditoria Imutável</h3>
+        <span style="font-size: 12px; color: var(--color-text-muted);">
+          Histórico somente leitura de transições da proposta, conexão e declaração do parceiro
+        </span>
+      </div>
+      <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
+    </div>
+
+    @if (loadingAuditoria()) {
+      <p class="page-subtitle">Carregando registros de auditoria...</p>
+    } @else if (auditoriaAtual().length === 0) {
+      <p class="page-subtitle">Nenhum evento de auditoria registrado ainda para esta proposta.</p>
+    } @else {
+      <app-audit-timeline [eventos]="auditoriaAtual()" />
+    }
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="closeModal()">Fechar</button>
+    </div>
+  </dialog>
+</div>
+
+<!-- Modal: Informar Conclusão ao Parceiro (RF18) -->
 <div class="modal-backdrop" [class.open]="activeModal() === 'entrega'">
   <dialog class="modal-box" [open]="activeModal() === 'entrega'" aria-labelledby="entregaModalTitle">
     <div class="modal-header">
-      <h3 id="entregaModalTitle" class="modal-title">Registrar Entrega Final do Piloto</h3>
+      <h3 id="entregaModalTitle" class="modal-title">Informar Conclusão ao Parceiro</h3>
       <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
     </div>
+    <p class="privacy-notice" style="margin-bottom: 12px;">
+      Envie um resumo do teste realizado diretamente com o Ambiente de Validação para que o parceiro possa confirmar a realização.
+    </p>
     <form (ngSubmit)="registrarEntrega()">
       <div class="form-group">
         <label class="form-label" for="entregaResumo">
-          Resumo do que foi executado e entregue no ambiente real:
+          Resumo informado ao parceiro:
         </label>
         <textarea
           id="entregaResumo"
@@ -239,7 +530,7 @@
           class="form-control"
           rows="4"
           required
-          placeholder="Descreva os resultados obtidos frente à métrica combinada..."
+          placeholder="Descreva os resultados obtidos frente à métrica combinada entre vocês..."
           [ngModel]="resumoEntrega()"
           (ngModelChange)="resumoEntrega.set($event)"
         ></textarea>
@@ -251,7 +542,7 @@
           name="linksEvidencias"
           type="text"
           class="form-control"
-          placeholder="Ex: https://relatorio.exemplo.com/poc"
+          placeholder="Ex: https://relatorio.exemplo.com/teste"
           [ngModel]="linksEvidencias()"
           (ngModelChange)="linksEvidencias.set($event)"
         />
@@ -259,23 +550,26 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" (click)="closeModal()">Cancelar</button>
         <button type="submit" class="btn btn-primary" [disabled]="submitting()">
-          {{ submitting() ? 'Enviando...' : 'Confirmar Entrega ao Parceiro' }}
+          {{ submitting() ? 'Enviando...' : 'Notificar Parceiro' }}
         </button>
       </div>
     </form>
   </dialog>
 </div>
 
-<!-- Modal: Confirmar Execução (RF19) -->
+<!-- Modal: Confirmar Realização (Declaração do Parceiro - RF19/RF20) -->
 <div class="modal-backdrop" [class.open]="activeModal() === 'confirmacao'">
   <dialog class="modal-box" [open]="activeModal() === 'confirmacao'" aria-labelledby="confirmacaoModalTitle">
     <div class="modal-header">
-      <h3 id="confirmacaoModalTitle" class="modal-title">Confirmar Execução do Piloto</h3>
+      <h3 id="confirmacaoModalTitle" class="modal-title">Confirmar Realização (Declaração do Parceiro)</h3>
       <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
     </div>
+    <p class="privacy-notice" style="margin-bottom: 12px;">
+      Esta declaração é de responsabilidade do Ambiente de Validação. A Azreal apenas registra sua confirmação com um código verificador público e não executa nem certifica POCs.
+    </p>
     <form (ngSubmit)="confirmarResultado()">
       <div class="form-group">
-        <label class="form-label" for="confAvaliacao">Avaliação da Métrica:</label>
+        <label class="form-label" for="confAvaliacao">Avaliação da Métrica pelo Parceiro:</label>
         <select
           id="confAvaliacao"
           name="avaliacaoMetrica"
@@ -289,7 +583,7 @@
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label" for="confPrivacidade">Modo de Exibição no Portfólio:</label>
+        <label class="form-label" for="confPrivacidade">Modo de Exibição no Registro Verificável:</label>
         <select
           id="confPrivacidade"
           name="modoPrivacidade"
@@ -302,13 +596,13 @@
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label" for="confParecer">Parecer Técnico:</label>
+        <label class="form-label" for="confParecer">Parecer Declarado pelo Parceiro:</label>
         <textarea
           id="confParecer"
           name="parecer"
           class="form-control"
           rows="3"
-          placeholder="Ex: Atendeu totalmente. Interesse em contratação comercial."
+          placeholder="Registre seu parecer sobre o teste realizado diretamente com a startup..."
           [ngModel]="parecer()"
           (ngModelChange)="parecer.set($event)"
         ></textarea>
@@ -316,50 +610,45 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" (click)="closeModal()">Cancelar</button>
         <button type="submit" class="btn btn-primary" [disabled]="submitting()">
-          {{ submitting() ? 'Confirmando...' : 'Emitir Registro Oficial' }}
+          {{ submitting() ? 'Confirmando...' : 'Confirmar e Gerar Registro Verificável' }}
         </button>
       </div>
     </form>
   </dialog>
 </div>
 
-<!-- Modal: Evidência de Tração -->
+<!-- Modal: Registro Verificável Confirmado pelo Parceiro (RF20) -->
 <div class="modal-backdrop" [class.open]="activeModal() === 'evidencia'">
-  <dialog class="modal-box" [open]="activeModal() === 'evidencia'" aria-labelledby="evidenciaModalTitle">
+  <dialog class="modal-box certificate-modal" style="max-width: 680px;" [open]="activeModal() === 'evidencia'" aria-labelledby="evidenciaModalTitle">
     <div class="modal-header">
-      <h3 id="evidenciaModalTitle" class="modal-title">
-        Certificado Oficial de Evidência de Tração
-      </h3>
+      <h3 id="evidenciaModalTitle" class="modal-title">Registro Verificável Confirmado pelo Parceiro</h3>
       <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
     </div>
     @if (selectedRegistro(); as reg) {
-      <div class="card" style="background: var(--color-canvas); margin-bottom: 12px;">
-        <p style="font-weight: 700; color: var(--color-secondary); margin-bottom: 8px;">
-          REGISTRO OFICIAL DE PROVA DE CONCEITO — AZREAL
-        </p>
-        <p style="margin-bottom: 6px;"><strong>Startup:</strong> {{ displayName() }}</p>
-        <p style="margin-bottom: 6px;">
-          <strong>Ambiente Validador:</strong> {{ reg.nomeOrganizacao }}
-          @if (reg.setorOrganizacao) {
-            ({{ reg.setorOrganizacao }})
-          }
-        </p>
-        <p style="margin-bottom: 6px;">
-          <strong>Resultado Atestado:</strong> {{ formatAvaliacao(reg.avaliacaoMetrica) }}
-          @if (reg.parecer) {
-            — {{ reg.parecer }}
-          }
-        </p>
-        <p style="margin-bottom: 6px;"><strong>Código Verificador:</strong> {{ reg.codigoVerificador }}</p>
-        <p style="font-size: 12px; color: var(--color-text-muted);">
-          Documento válido para submissão em editais de inovação aberta e programas de aceleração.
+      <div class="certificate-sheet">
+        <div class="certificate-header">
+          <strong>AZREAL : POC-MATCH</strong>
+          <span>Declaração Verificável Confirmada pelo Parceiro</span>
+        </div>
+        <p><strong>Organização Declarante:</strong> {{ reg.nomeOrganizacao }}</p>
+        <p><strong>Escopo Informado:</strong> {{ reg.escopoTestado }}</p>
+        <p><strong>Duração Informada:</strong> {{ reg.duracaoDias }} dias</p>
+        <p><strong>Métrica Avaliada:</strong> {{ reg.metricaValidacao }}</p>
+        <p><strong>Avaliação do Parceiro:</strong> {{ formatAvaliacao(reg.avaliacaoMetrica) }}</p>
+        @if (reg.parecer) {
+          <p><strong>Parecer Declarado:</strong> "{{ reg.parecer }}"</p>
+        }
+        <p><strong>Data do Registro:</strong> {{ formatData(reg.dataEmissao) }}</p>
+        <p><strong>Código Verificador:</strong> <code>{{ reg.codigoVerificador }}</code></p>
+        <p style="font-size: 11px; color: var(--color-text-muted); margin-top: 12px; border-top: 1px solid var(--color-border); padding-top: 8px;">
+          Nota de isenção: A Azreal atua exclusivamente no matchmaking entre startups e ambientes de validação. Este documento registra a confirmação declarada pelo Ambiente Parceiro e não constitui execução ou certificação técnica de POC pela Azreal.
         </p>
       </div>
     }
     <div class="modal-footer">
       <button type="button" class="btn btn-outline" (click)="closeModal()">Fechar</button>
       <button type="button" class="btn btn-primary" (click)="baixarComprovante()">
-        Baixar Comprovante
+        Imprimir / Salvar PDF
       </button>
     </div>
   </dialog>

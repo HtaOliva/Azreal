@@ -1,0 +1,17 @@
+{
+  "services": {
+    "azreal-backend": {
+      "root": ".",
+      "entrypoint": "Dockerfile.vercel"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "azreal-backend"
+      }
+    }
+  ]
+}

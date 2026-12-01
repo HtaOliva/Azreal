@@ -6,6 +6,7 @@ import br.senac.fullstack.dto.RankedDesafioAiResult;
 import br.senac.fullstack.dto.StartupResponseDTO;
 import br.senac.fullstack.exception.AiMatchmakingException;
 import br.senac.fullstack.model.DesafioValidacao;
+import br.senac.fullstack.model.Estagio;
 import br.senac.fullstack.model.ModalidadeTeste;
 import br.senac.fullstack.model.Startup;
 import br.senac.fullstack.model.StatusDesafio;
@@ -175,7 +176,8 @@ public class MatchmakingService {
                 motivo = "Recomendado por compatibilidade de perfil operacional, setor e modalidade disponivel para validacao.";
             }
 
-            recomendados.add(DesafioRecomendadoDTO.de(d, motivo, ORIGEM_REGRAS));
+            String conflito = detectarConflito(startup, d);
+            recomendados.add(DesafioRecomendadoDTO.de(d, motivo, ORIGEM_REGRAS, conflito != null, conflito));
         }
 
         recomendados.sort((a, b) -> {
@@ -185,6 +187,99 @@ public class MatchmakingService {
         });
 
         return recomendados;
+    }
+
+    /**
+     * Detecta contradicoes entre campos estruturados e texto livre na startup ou no desafio.
+     */
+    public String detectarConflito(Startup startup, DesafioValidacao desafio) {
+        if (startup != null) {
+            String conflitoStartup = detectarConflitoStartup(startup);
+            if (conflitoStartup != null) {
+                return conflitoStartup;
+            }
+        }
+        if (desafio != null) {
+            String descDesafio = desafio.getDescricaoProblema() != null
+                    ? desafio.getDescricaoProblema().toLowerCase() : "";
+            if (desafio.getModalidade() == ModalidadeTeste.REMOTO
+                    && (descDesafio.contains("presencialmente") || descDesafio.contains("balcao fisico"))) {
+                return "Modalidade declarada como REMOTO, mas a descricao do desafio exige atuacao presencial.";
+            }
+        }
+        return null;
+    }
+
+    private String detectarConflitoStartup(Startup startup) {
+        String textoLivre = ((startup.getDescricao() != null ? startup.getDescricao() : "") + " "
+                + (startup.getOQuePrecisaValidar() != null ? startup.getOQuePrecisaValidar() : "")).toLowerCase();
+
+        if ((startup.getEstagioAtual() == Estagio.MVP_FUNCIONAL || startup.getEstagioAtual() == Estagio.EM_TESTE)
+                && (textoLivre.contains("ideacao") || textoLivre.contains("ideação")
+                || textoLivre.contains("apenas uma ideia") || textoLivre.contains("no papel"))) {
+            return "Estagio declarado como " + startup.getEstagioAtual()
+                    + ", mas o texto descritivo indica fase de ideacao.";
+        }
+        if (!startup.isLigadaIncubadora()
+                && startup.getIncubadoraLigada() != null
+                && !startup.getIncubadoraLigada().isBlank()) {
+            return "Flag ligadaIncubadora esta falsa, mas o nome da incubadora foi preenchido.";
+        }
+        List<ModalidadeTeste> mods = startup.getModalidadesSuportadas();
+        if (mods != null && mods.size() == 1 && mods.contains(ModalidadeTeste.REMOTO)
+                && (textoLivre.contains("totem fisico") || textoLivre.contains("totem físico")
+                || textoLivre.contains("exclusivamente presencial"))) {
+            return "Modalidade declarada apenas como REMOTO, mas o texto exige validacao presencial.";
+        }
+        return null;
+    }
+
+    /**
+     * Explica o motivo de exclusao de um desafio no pre-filtro objetivo (cenario Incompativel).
+     */
+    public String diagnosticarExclusao(Startup startup, DesafioValidacao desafio) {
+        if (startup == null || desafio == null) {
+            return "Dados de startup ou desafio ausentes.";
+        }
+        if (!desafio.isAtivo() || (desafio.getStatus() != null && desafio.getStatus() != StatusDesafio.ABERTO)) {
+            return "Desafio inativo ou com status diferente de ABERTO.";
+        }
+        if (desafio.getAmbienteValidacao() != null && !desafio.getAmbienteValidacao().isAtivo()) {
+            return "Ambiente de validacao inativo.";
+        }
+        if (!compativelModalidade(startup, desafio)) {
+            return "Modalidade do desafio (" + desafio.getModalidade()
+                    + ") incompativel com as modalidades suportadas pela startup.";
+        }
+        if (!compativelLocalidade(startup, desafio)) {
+            return "Localidade incompativel para modalidade " + desafio.getModalidade()
+                    + " (UF/municipio divergente).";
+        }
+        return null;
+    }
+
+    /**
+     * Lista pendencias de campos minimos do perfil da startup antes do matchmaking (cenario Insuficiente).
+     */
+    public List<String> validarDadosMinimos(Startup startup) {
+        if (startup == null) {
+            return List.of("Perfil da startup nao informado.");
+        }
+        List<String> pendencias = new ArrayList<>();
+        if (startup.getAreaAtuacao() == null || startup.getAreaAtuacao().isBlank()) {
+            pendencias.add("Area de atuacao nao informada.");
+        }
+        List<ModalidadeTeste> mods = startup.getModalidadesSuportadas();
+        if (mods == null || mods.isEmpty()) {
+            pendencias.add("Modalidades de teste suportadas nao informadas.");
+        }
+        boolean exigeLocalidade = mods != null && (mods.contains(ModalidadeTeste.PRESENCIAL)
+                || mods.contains(ModalidadeTeste.HIBRIDO));
+        String uf = obterUfStartup(startup);
+        if (exigeLocalidade && (uf == null || uf.isBlank())) {
+            pendencias.add("UF ou localidade de atuacao nao informada para testes presenciais/hibridos.");
+        }
+        return pendencias;
     }
 
     private int calcularScoreRegras(String areaStartup, String setor) {
@@ -224,7 +319,12 @@ public class MatchmakingService {
             for (RankedDesafioAiResult res : aiResults) {
                 DesafioValidacao d = map.get(res.desafioId());
                 if (d != null) {
-                    recomendados.add(DesafioRecomendadoDTO.de(d, res.motivo(), ORIGEM_IA));
+                    String conflitoDet = detectarConflito(startup, d);
+                    boolean temConflito = res.conflitoDetectado() || conflitoDet != null;
+                    String motivoConflito = (res.motivoConflito() != null && !res.motivoConflito().isBlank())
+                            ? res.motivoConflito()
+                            : conflitoDet;
+                    recomendados.add(DesafioRecomendadoDTO.de(d, res.motivo(), ORIGEM_IA, temConflito, motivoConflito));
                 }
             }
             return recomendados;
@@ -294,6 +394,7 @@ public class MatchmakingService {
         startup.setNome(dto.nome());
         startup.setEmail(dto.email());
         startup.setAreaAtuacao(dto.areaAtuacao());
+        startup.setEstagioAtual(dto.estagioAtual());
         startup.setDescricao(dto.descricao());
         startup.setOQuePrecisaValidar(dto.oQuePrecisaValidar());
         startup.setUfIbge(dto.ufIbge());

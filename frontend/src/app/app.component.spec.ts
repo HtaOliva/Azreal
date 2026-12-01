@@ -104,7 +104,8 @@ describe('Azreal App Shell & Core Services', () => {
     });
     expect(auth.perfil()).toBe('ADMIN');
     expect(sidebar['roleLabel']()).toBe('Administrador');
-    expect(sidebar['homeRoute']()).toBe('/startup/dashboard');
+    expect(sidebar['homeRoute']()).toBe('/admin');
+    expect(sidebar['showAmbienteNav']()).toBe(true);
 
     auth.setCurrentUser({
       id: 'u-4',
@@ -121,6 +122,15 @@ describe('Azreal App Shell & Core Services', () => {
 
     sidebar.logout();
     expect(auth.isAuthenticated()).toBe(false);
+  });
+
+  it('should resolve all lazy-loaded route components in app.routes.ts', async () => {
+    const lazyRoutes = routes.filter((r) => typeof r.loadComponent === 'function');
+    expect(lazyRoutes.length).toBeGreaterThanOrEqual(9);
+    for (const route of lazyRoutes) {
+      const resolved = await route.loadComponent!();
+      expect(resolved).toBeDefined();
+    }
   });
 
   it('should instantiate SlotsBannerComponent and calculate slot counts correctly', () => {

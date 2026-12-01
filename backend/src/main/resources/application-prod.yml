@@ -1,8 +1,6 @@
 spring:
   application:
     name: fullstack-api
-  profiles:
-    include: ldap
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME:postgres}

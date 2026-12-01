@@ -1,0 +1,73 @@
+<div class="auth-wrapper">
+  <h1 class="auth-hero-title">AZREAL</h1>
+  <p class="auth-hero-sub">Verificação Pública de Registro Confirmado pelo Ambiente Parceiro</p>
+
+  <div class="card auth-card" style="max-width: 640px;">
+    <h2 style="font-size: 18px; font-weight: 700; color: var(--color-secondary); margin-bottom: 10px;">
+      Consultar Código Verificador
+    </h2>
+    <p class="privacy-notice" style="margin-bottom: 14px;">
+      A Azreal atua exclusivamente no matchmaking entre startups e ambientes de validação.
+      Este registro reflete exclusivamente a <strong>declaração confirmada pelo Ambiente Parceiro</strong> — a Azreal não executa, gerencia nem emite certificados próprios de POC.
+    </p>
+
+    <form (ngSubmit)="verificar()" style="display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;">
+      <label class="sr-only" for="codigoVerificadorInput">Código Verificador</label>
+      <input
+        id="codigoVerificadorInput"
+        name="codigo"
+        type="text"
+        class="form-control"
+        style="flex: 1; min-width: 220px;"
+        placeholder="Ex: POC-2026-9941A1B2"
+        [ngModel]="codigo()"
+        (ngModelChange)="codigo.set($event)"
+        required
+      />
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Verificando...' : 'Verificar' }}
+      </button>
+    </form>
+
+    @if (loading()) {
+      <p class="page-subtitle" aria-live="polite">Consultando registro declarado na base Azreal...</p>
+    } @else if (consultado() && registro(); as reg) {
+      <div class="verify-valid-box" aria-live="polite">
+        <div class="poc-card-header" style="margin-bottom: 10px;">
+          <span class="badge badge-success">Declaração Confirmada pelo Parceiro</span>
+          <span class="badge badge-lavender">{{ reg.codigoVerificador }}</span>
+        </div>
+
+        <div class="poc-meta-row" style="flex-direction: column; gap: 6px;">
+          <span><strong>Organização Declarante:</strong> {{ reg.nomeOrganizacao }}</span>
+          @if (reg.setorOrganizacao) {
+            <span><strong>Setor:</strong> {{ reg.setorOrganizacao }}</span>
+          }
+          <span><strong>Escopo Informado:</strong> {{ reg.escopoTestado }}</span>
+          <span><strong>Duração Informada:</strong> {{ reg.duracaoDias }} dias</span>
+          <span><strong>Métrica Avaliada pelo Parceiro:</strong> {{ reg.metricaValidacao }}</span>
+          <span><strong>Avaliação do Parceiro:</strong> {{ formatAvaliacao(reg.avaliacaoMetrica) }}</span>
+          <span><strong>Data do Registro:</strong> {{ formatData(reg.dataEmissao) }}</span>
+        </div>
+
+        @if (reg.parecer) {
+          <blockquote class="parecer-quote" style="margin-top: 12px;">
+            Parecer declarado pelo Ambiente de Validação: "{{ reg.parecer }}"
+          </blockquote>
+        }
+
+        <p style="font-size: 11px; color: var(--color-text-muted); margin: 12px 0 0;">
+          Nota de isenção: As informações acima foram declaradas pelas partes após o matchmaking. A Azreal apenas preserva a integridade deste registro verificável e não assume responsabilidade pela execução da POC.
+        </p>
+      </div>
+    } @else if (consultado() && erro()) {
+      <div class="verify-error-box" aria-live="polite">
+        <strong>{{ erro() }}</strong>
+      </div>
+    }
+
+    <div style="margin-top: 20px; text-align: center;">
+      <a routerLink="/login" class="btn btn-outline">Voltar para o Login</a>
+    </div>
+  </div>
+</div>

@@ -1,41 +1,60 @@
 import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from './guards/auth.guard';
-import { AcessoNegadoComponent } from './pages/acesso-negado.component';
-import { DashboardAmbienteComponent } from './pages/dashboard-ambiente.component';
-import { DashboardStartupComponent } from './pages/dashboard-startup.component';
-import { LoginComponent } from './pages/login.component';
-import { PerfilComponent } from './pages/perfil.component';
-import { PocsTrajetoriaComponent } from './pages/pocs-trajetoria.component';
-import { PropostaPocComponent } from './pages/proposta-poc.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
-  { path: 'login', component: LoginComponent },
-  { path: 'acesso-negado', component: AcessoNegadoComponent },
+  {
+    path: 'login',
+    loadComponent: () => import('./pages/login.component').then((m) => m.LoginComponent)
+  },
+  {
+    path: 'acesso-negado',
+    loadComponent: () =>
+      import('./pages/acesso-negado.component').then((m) => m.AcessoNegadoComponent)
+  },
+  {
+    path: 'verificar-poc',
+    loadComponent: () =>
+      import('./pages/verificar-poc.component').then((m) => m.VerificarPocComponent)
+  },
+  {
+    path: 'verificar-poc/:codigo',
+    loadComponent: () =>
+      import('./pages/verificar-poc.component').then((m) => m.VerificarPocComponent)
+  },
   {
     path: 'startup/dashboard',
-    component: DashboardStartupComponent,
+    loadComponent: () =>
+      import('./pages/dashboard-startup.component').then((m) => m.DashboardStartupComponent),
     canActivate: [roleGuard(['STARTUP'])]
   },
   {
     path: 'startup/proposta/:desafioId',
-    component: PropostaPocComponent,
+    loadComponent: () =>
+      import('./pages/proposta-poc.component').then((m) => m.PropostaPocComponent),
     canActivate: [roleGuard(['STARTUP'])]
   },
   {
     path: 'pocs',
-    component: PocsTrajetoriaComponent,
+    loadComponent: () =>
+      import('./pages/pocs-trajetoria.component').then((m) => m.PocsTrajetoriaComponent),
     canActivate: [authGuard]
   },
   {
     path: 'perfil',
-    component: PerfilComponent,
+    loadComponent: () => import('./pages/perfil.component').then((m) => m.PerfilComponent),
     canActivate: [authGuard]
   },
   {
     path: 'ambiente/dashboard',
-    component: DashboardAmbienteComponent,
+    loadComponent: () =>
+      import('./pages/dashboard-ambiente.component').then((m) => m.DashboardAmbienteComponent),
     canActivate: [roleGuard(['AMBIENTE_VALIDACAO'])]
+  },
+  {
+    path: 'admin',
+    loadComponent: () => import('./pages/admin.component').then((m) => m.AdminComponent),
+    canActivate: [roleGuard(['ADMIN'])]
   },
   { path: '**', redirectTo: 'login' }
 ];
