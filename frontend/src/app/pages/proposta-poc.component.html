@@ -163,6 +163,27 @@
         </div>
       </div>
 
+      <div class="termo-preview-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+          <strong style="color: var(--color-secondary); font-size: 13px;">
+            Termo de Sigilo e Regras de Matchmaking
+          </strong>
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            (click)="termoModalOpen.set(true)"
+          >
+            Ler Termo Completo
+          </button>
+        </div>
+        <p class="termo-preview-text">
+          {{
+            termoModeloAtivo()?.texto ||
+              'CLÁUSULA 1 — PAPEL DA PLATAFORMA: A Azreal atua exclusivamente no matchmaking entre Startups e Ambientes de Validação, não executando, gerenciando ou emitindo certificados de POC. A identidade do Ambiente de Validação permanece oculta até o aceite formal.'
+          }}
+        </p>
+      </div>
+
       <label class="lgpd-check-row" style="margin-top: 12px;" for="aceiteSigiloCheck">
         <input
           id="aceiteSigiloCheck"
@@ -172,15 +193,34 @@
           [ngModel]="aceitePrevioTermoSigilo()"
           (ngModelChange)="aceitePrevioTermoSigilo.set($event)"
         />
-        <span>Aceito o <strong>Termo de Piloto e a Cláusula de Sigilo</strong> caso a proposta seja aprovada.</span>
+        <span>Li e aceito o <strong>Termo de Sigilo e Regras de Matchmaking</strong>, ciente de que a Azreal apenas conecta as partes e não executa nem emite POCs.</span>
       </label>
 
       <div class="modal-footer">
         <a routerLink="/startup/dashboard" class="btn btn-outline">CANCELAR</a>
         <button type="submit" class="btn btn-primary" [disabled]="submitting()">
-          {{ submitting() ? 'ENVIANDO...' : 'ENVIAR PROPOSTA DE POC' }}
+          {{ submitting() ? 'ENVIANDO...' : 'ENVIAR PROPOSTA DE CONEXÃO' }}
         </button>
       </div>
     </form>
+  </dialog>
+</div>
+
+<!-- Modal: Termo de Sigilo Completo (RF09) -->
+<div class="modal-backdrop" [class.open]="termoModalOpen()">
+  <dialog class="modal-box" style="max-width: 720px;" [open]="termoModalOpen()" aria-labelledby="termoBaseModalTitle">
+    <div class="modal-header">
+      <h3 id="termoBaseModalTitle" class="modal-title">Termo de Sigilo e Regras de Matchmaking</h3>
+      <button type="button" class="modal-close" aria-label="Fechar" (click)="termoModalOpen.set(false)">X</button>
+    </div>
+    <div class="termo-full-content">
+      {{
+        termoModeloAtivo()?.texto ||
+          'CLÁUSULA 1 — PAPEL DA PLATAFORMA: A Azreal atua exclusivamente como plataforma de matchmaking entre Startups e Ambientes de Validação. A plataforma não possui responsabilidade pela execução de POCs nem emite certificados oficiais de POC.\n\nCLÁUSULA 2 — SIGILO E LGPD: As partes comprometem-se a manter confidencialidade sobre informações estratégicas e operacionais trocadas a partir da conexão.\n\nCLÁUSULA 3 — REVELAÇÃO DE IDENTIDADE: A identidade do Ambiente de Validação permanece oculta até o aceite da proposta de conexão.'
+      }}
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="termoModalOpen.set(false)">Fechar</button>
+    </div>
   </dialog>
 </div>

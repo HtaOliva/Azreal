@@ -1,0 +1,384 @@
+<app-sidebar-layout>
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Administração & Curadoria</h1>
+      <p class="page-subtitle">
+        Vocabulário de temas/setores, termo de sigilo e matchmaking, moderação de contas e auditoria imutável.
+      </p>
+    </div>
+  </header>
+
+  <div class="tabs-bar" role="tablist" aria-label="Módulos Administrativos">
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'temas'"
+      [attr.aria-selected]="activeTab() === 'temas'"
+      (click)="activeTab.set('temas')"
+    >
+      Temas e Setores ({{ temas().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'termos'"
+      [attr.aria-selected]="activeTab() === 'termos'"
+      (click)="activeTab.set('termos')"
+    >
+      Termo de Sigilo ({{ regras().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'usuarios'"
+      [attr.aria-selected]="activeTab() === 'usuarios'"
+      (click)="activeTab.set('usuarios')"
+    >
+      Usuários ({{ usuarios().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'auditoria'"
+      [attr.aria-selected]="activeTab() === 'auditoria'"
+      (click)="activeTab.set('auditoria')"
+    >
+      Auditoria Imutável
+    </button>
+  </div>
+
+  <!-- TAB 1: TEMAS E SETORES (RF08) -->
+  @if (activeTab() === 'temas') {
+    <section class="card">
+      <div class="admin-toolbar">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button
+            type="button"
+            class="btn btn-sm"
+            [class.btn-primary]="filtroTemas() === 'todos'"
+            [class.btn-outline]="filtroTemas() !== 'todos'"
+            (click)="filtroTemas.set('todos')"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            [class.btn-primary]="filtroTemas() === 'ativos'"
+            [class.btn-outline]="filtroTemas() !== 'ativos'"
+            (click)="filtroTemas.set('ativos')"
+          >
+            Ativos
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            [class.btn-primary]="filtroTemas() === 'inativos'"
+            [class.btn-outline]="filtroTemas() !== 'inativos'"
+            (click)="filtroTemas.set('inativos')"
+          >
+            Inativos
+          </button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" (click)="openNovoTema()">
+          + Novo Tema / Setor
+        </button>
+      </div>
+
+      @if (temasFiltrados().length === 0) {
+        <p class="page-subtitle">Nenhum tema encontrado.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Tipo</th>
+                <th>Descrição</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (tema of temasFiltrados(); track tema.id) {
+                <tr>
+                  <td><strong>{{ tema.nome }}</strong></td>
+                  <td><span class="badge badge-lavender">{{ tema.tipo || 'TEMA' }}</span></td>
+                  <td>{{ tema.descricao || '-' }}</td>
+                  <td>
+                    @if (tema.ativo) {
+                      <span class="badge badge-success">Ativo</span>
+                    } @else {
+                      <span class="badge badge-neutral">Inativo</span>
+                    }
+                  </td>
+                  <td class="table-actions">
+                    <button type="button" class="btn btn-outline btn-sm" (click)="openEditarTema(tema)">
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-danger-outline btn-sm"
+                      (click)="alternarAtivoTema(tema)"
+                    >
+                      {{ tema.ativo ? 'Inativar' : 'Ativar' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- TAB 2: MODELO TERMO DE PILOTO (RF09) -->
+  @if (activeTab() === 'termos') {
+    <section class="card">
+      <div class="admin-toolbar">
+        <strong style="color: var(--color-secondary);">Versões do Termo de Sigilo e Regras de Matchmaking</strong>
+        <button type="button" class="btn btn-primary btn-sm" (click)="openNovaRegra()">
+          + Nova Versão
+        </button>
+      </div>
+
+      @if (regras().length === 0) {
+        <p class="page-subtitle">Nenhuma versão do Termo de Piloto cadastrada.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Atualizado em</th>
+                <th>Texto do Termo</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (regra of regras(); track regra.id) {
+                <tr>
+                  <td>{{ formatDataHora(regra.dataAtualizacao) }}</td>
+                  <td style="max-width: 420px; white-space: pre-wrap;">{{ regra.texto }}</td>
+                  <td>
+                    @if (regra.ativo) {
+                      <span class="badge badge-success">Versão Ativa</span>
+                    } @else {
+                      <span class="badge badge-neutral">Inativa</span>
+                    }
+                  </td>
+                  <td class="table-actions">
+                    <button type="button" class="btn btn-outline btn-sm" (click)="openEditarRegra(regra)">
+                      Editar
+                    </button>
+                    @if (!regra.ativo) {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        (click)="definirRegraAtiva(regra)"
+                      >
+                        Definir como ativa
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- TAB 3: MODERAÇÃO DE USUÁRIOS (RF07) -->
+  @if (activeTab() === 'usuarios') {
+    <section class="card">
+      <div class="admin-toolbar">
+        <input
+          type="search"
+          class="form-control"
+          style="max-width: 320px;"
+          aria-label="Buscar usuário por nome ou e-mail"
+          placeholder="Buscar por nome ou e-mail..."
+          [ngModel]="buscaUsuario()"
+          (ngModelChange)="buscaUsuario.set($event)"
+        />
+      </div>
+
+      @if (usuariosFiltrados().length === 0) {
+        <p class="page-subtitle">Nenhum usuário encontrado.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of usuariosFiltrados(); track u.id) {
+                <tr>
+                  <td>#{{ u.id }}</td>
+                  <td><strong>{{ u.nome }}</strong></td>
+                  <td>{{ u.email }}</td>
+                  <td>
+                    @if (u.ativo !== false) {
+                      <span class="badge badge-success">Ativo</span>
+                    } @else {
+                      <span class="badge badge-neutral">Inativo</span>
+                    }
+                  </td>
+                  <td class="table-actions">
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      (click)="alternarAtivoUsuario(u)"
+                    >
+                      {{ u.ativo !== false ? 'Desativar' : 'Ativar' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-danger-outline btn-sm"
+                      (click)="excluirUsuario(u)"
+                    >
+                      Excluir
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- TAB 4: TRILHA DE AUDITORIA IMUTÁVEL (RNF08) -->
+  @if (activeTab() === 'auditoria') {
+    <section class="card">
+      <div class="admin-toolbar">
+        <strong style="color: var(--color-secondary);">Trilha de Auditoria Imutável (Somente Leitura)</strong>
+      </div>
+      <form (ngSubmit)="consultarAuditoria()" style="display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;">
+        <label class="sr-only" for="auditPropostaId">ID da Proposta ou Termo</label>
+        <input
+          id="auditPropostaId"
+          name="auditoriaPropostaId"
+          type="text"
+          class="form-control"
+          style="flex: 1; min-width: 240px;"
+          placeholder="Informe o UUID da Proposta de POC ou Termo de Piloto..."
+          [ngModel]="auditoriaPropostaId()"
+          (ngModelChange)="auditoriaPropostaId.set($event)"
+        />
+        <button type="submit" class="btn btn-primary" [disabled]="loadingAuditoria()">
+          {{ loadingAuditoria() ? 'Consultando...' : 'Consultar Trilha' }}
+        </button>
+      </form>
+
+      @if (auditoriaConsultada() && auditoriaEventos().length === 0) {
+        <p class="page-subtitle">Nenhum registro de auditoria encontrado para este identificador.</p>
+      } @else if (auditoriaEventos().length > 0) {
+        <app-audit-timeline [eventos]="auditoriaEventos()" />
+      }
+    </section>
+  }
+</app-sidebar-layout>
+
+<!-- Modal: Criar / Editar Tema -->
+<div class="modal-backdrop" [class.open]="temaModalOpen()">
+  <dialog class="modal-box" [open]="temaModalOpen()" aria-labelledby="temaModalTitle">
+    <div class="modal-header">
+      <h3 id="temaModalTitle" class="modal-title">
+        {{ editingTemaId() ? 'Editar Tema / Setor' : 'Novo Tema / Setor' }}
+      </h3>
+      <button type="button" class="modal-close" aria-label="Fechar" (click)="temaModalOpen.set(false)">X</button>
+    </div>
+    <form (ngSubmit)="salvarTema()">
+      <div class="form-group">
+        <label class="form-label" for="temaNomeInput">Nome *</label>
+        <input
+          id="temaNomeInput"
+          name="temaNome"
+          type="text"
+          class="form-control"
+          required
+          [ngModel]="temaNome()"
+          (ngModelChange)="temaNome.set($event)"
+        />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="temaTipoSelect">Tipo</label>
+        <select
+          id="temaTipoSelect"
+          name="temaTipo"
+          class="form-control"
+          [ngModel]="temaTipo()"
+          (ngModelChange)="temaTipo.set($event)"
+        >
+          <option value="TEMA">Tema</option>
+          <option value="SETOR">Setor</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="temaDescInput">Descrição</label>
+        <textarea
+          id="temaDescInput"
+          name="temaDescricao"
+          class="form-control"
+          rows="2"
+          [ngModel]="temaDescricao()"
+          (ngModelChange)="temaDescricao.set($event)"
+        ></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" (click)="temaModalOpen.set(false)">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Salvando...' : 'Salvar Tema' }}
+        </button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
+<!-- Modal: Nova / Editar Versão do Termo de Piloto -->
+<div class="modal-backdrop" [class.open]="regraModalOpen()">
+  <dialog class="modal-box" style="max-width: 680px;" [open]="regraModalOpen()" aria-labelledby="regraModalTitle">
+    <div class="modal-header">
+      <h3 id="regraModalTitle" class="modal-title">
+        {{ editingRegraId() ? 'Editar Modelo do Termo de Piloto' : 'Nova Versão do Termo de Piloto e Sigilo' }}
+      </h3>
+      <button type="button" class="modal-close" aria-label="Fechar" (click)="regraModalOpen.set(false)">X</button>
+    </div>
+    <form (ngSubmit)="salvarRegra()">
+      <div class="form-group">
+        <label class="form-label" for="regraTextoInput">Texto Completo do Termo Base *</label>
+        <textarea
+          id="regraTextoInput"
+          name="regraTexto"
+          class="form-control"
+          rows="8"
+          required
+          placeholder="Redija as cláusulas do Termo de Piloto e Cláusula de Sigilo..."
+          [ngModel]="regraTexto()"
+          (ngModelChange)="regraTexto.set($event)"
+        ></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" (click)="regraModalOpen.set(false)">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Salvando...' : 'Salvar Versão' }}
+        </button>
+      </div>
+    </form>
+  </dialog>
+</div>

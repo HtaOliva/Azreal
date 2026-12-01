@@ -9,12 +9,12 @@ import { RegistroPocService } from '../services/registro-poc.service';
 import { ToastService } from '../services/toast.service';
 import { PocsTrajetoriaComponent } from './pocs-trajetoria.component';
 
-describe('Sprint 4 — POCs Trajectory, Pilot Terms, Delivery & Evidence', () => {
+describe('Sprint 4 — Matches, Partner Declarations & Verifiable Records (RF20)', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('should load active POCs, pilot term, official records, and register final delivery', () => {
+  it('should load active matches, connection details, verifiable records, and notify partner', () => {
     const auth = new AuthService();
     auth.setCurrentUser({
       id: 'u-1',
@@ -144,7 +144,7 @@ describe('Sprint 4 — POCs Trajectory, Pilot Terms, Delivery & Evidence', () =>
     expect(fakeHttp.get).toHaveBeenCalledWith('/registros-poc/verificar/AZR-2026-9941-IMP');
   });
 
-  it('should confirm execution as Ambiente de Validação in PocsTrajetoriaComponent', () => {
+  it('should confirm partner declaration as Ambiente de Validação in PocsTrajetoriaComponent', () => {
     const auth = new AuthService();
     auth.setCurrentUser({
       id: 'u-2',
@@ -209,7 +209,7 @@ describe('Sprint 4 — POCs Trajectory, Pilot Terms, Delivery & Evidence', () =>
     expect(comp['ativasEPendentes']()).toHaveLength(0);
   });
 
-  it('should handle date formatting, uncached termo modal, validation, and API errors in PocsTrajetoriaComponent', () => {
+  it('should handle date formatting, uncached termo modal, validation, and API errors', () => {
     const auth = new AuthService();
     auth.setCurrentUser({
       id: 'u-1',
@@ -275,7 +275,7 @@ describe('Sprint 4 — POCs Trajectory, Pilot Terms, Delivery & Evidence', () =>
 
     // Uncached termo error -> toast
     comp.openTermoModal(proposta);
-    expect(toast.toasts().some((t) => t.message.includes('ainda não disponível'))).toBe(true);
+    expect(toast.toasts().some((t) => t.message.includes('ainda não disponíveis'))).toBe(true);
 
     // Uncached termo success -> opens modal
     comp.openTermoModal(proposta);
@@ -286,7 +286,7 @@ describe('Sprint 4 — POCs Trajectory, Pilot Terms, Delivery & Evidence', () =>
     // Validation on empty resumoEntrega
     comp.openEntregaModal(proposta);
     comp.registrarEntrega();
-    expect(toast.toasts().some((t) => t.message.includes('resumo da entrega'))).toBe(true);
+    expect(toast.toasts().some((t) => t.message.includes('resumo informado'))).toBe(true);
 
     // Error on registrarEntrega
     comp['resumoEntrega'].set('Entrega com falha');

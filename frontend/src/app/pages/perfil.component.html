@@ -370,4 +370,62 @@
       </section>
     </form>
   }
+
+  <div class="section-divider" style="margin-top: 28px;">
+    <span class="section-label">Privacidade e LGPD (Direito de Exclusão)</span>
+    <div class="section-line"></div>
+  </div>
+
+  <section class="card danger-zone-card">
+    <h2 style="font-size: 16px; color: var(--color-danger-text); margin-bottom: 6px;">
+      Excluir minha conta
+    </h2>
+    <p class="page-subtitle" style="margin-bottom: 14px;">
+      Seus dados pessoais serão removidos e anonimizados conforme a LGPD (<code>DELETE /me</code>).
+      Registros Oficiais de POC já emitidos podem ser mantidos de forma anônima para fins de auditoria.
+    </p>
+    <button type="button" class="btn btn-danger-outline" (click)="openDeleteModal()">
+      Excluir minha conta
+    </button>
+  </section>
 </app-sidebar-layout>
+
+<!-- Modal: Confirmar Exclusão Permanente de Conta (RNF05) -->
+<div class="modal-backdrop" [class.open]="deleteModalOpen()">
+  <dialog class="modal-box" [open]="deleteModalOpen()" aria-labelledby="deleteAccountModalTitle">
+    <div class="modal-header">
+      <h3 id="deleteAccountModalTitle" class="modal-title" style="color: var(--color-danger-text);">
+        Confirmar Exclusão Permanente de Conta
+      </h3>
+      <button type="button" class="modal-close" aria-label="Fechar" (click)="closeDeleteModal()">X</button>
+    </div>
+    <p class="page-subtitle" style="margin-bottom: 14px;">
+      Esta ação é irreversível. Todos os seus dados pessoais de acesso serão removidos/anonimizados.
+    </p>
+    <div class="form-group">
+      <label class="form-label" for="confirmDeleteInput">
+        Digite <strong>EXCLUIR</strong> para habilitar o botão:
+      </label>
+      <input
+        id="confirmDeleteInput"
+        name="confirmDeleteText"
+        type="text"
+        class="form-control"
+        placeholder="EXCLUIR"
+        [ngModel]="confirmDeleteText()"
+        (ngModelChange)="confirmDeleteText.set($event)"
+      />
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" (click)="closeDeleteModal()">Cancelar</button>
+      <button
+        type="button"
+        class="btn btn-danger"
+        [disabled]="confirmDeleteText().trim().toUpperCase() !== 'EXCLUIR' || deleting()"
+        (click)="confirmarExclusaoConta()"
+      >
+        {{ deleting() ? 'Excluindo...' : 'Excluir Definitivamente' }}
+      </button>
+    </div>
+  </dialog>
+</div>

@@ -32,7 +32,7 @@ import { AuthService } from '../services/auth.service';
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                 <polyline points="22 4 12 14.01 9 11.01" />
               </svg>
-              <span>POCs</span>
+              <span>MATCHES</span>
             </a>
             <a routerLink="/perfil" routerLinkActive="active" class="nav-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -41,7 +41,15 @@ import { AuthService } from '../services/auth.service';
               </svg>
               <span>PERFIL</span>
             </a>
-            @if (showAmbienteNav()) {
+            @if (showAdminNav()) {
+              <a routerLink="/admin" routerLinkActive="active" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="M2 17l10 5 10-5" />
+                  <path d="M2 12l10 5 10-5" />
+                </svg>
+                <span>ADMIN</span>
+              </a>
               <a routerLink="/ambiente/dashboard" routerLinkActive="active" class="nav-item">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -81,10 +89,19 @@ export class SidebarLayoutComponent {
   protected readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  protected readonly homeRoute = computed(() =>
-    this.authService.perfil() === 'AMBIENTE_VALIDACAO'
-      ? '/ambiente/dashboard'
-      : '/startup/dashboard'
+  protected readonly homeRoute = computed(() => {
+    const perfil = this.authService.perfil();
+    if (perfil === 'ADMIN') {
+      return '/admin';
+    }
+    if (perfil === 'AMBIENTE_VALIDACAO') {
+      return '/ambiente/dashboard';
+    }
+    return '/startup/dashboard';
+  });
+
+  protected readonly showAdminNav = computed(
+    () => this.authService.perfil() === 'ADMIN'
   );
 
   protected readonly showAmbienteNav = computed(

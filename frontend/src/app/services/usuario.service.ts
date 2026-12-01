@@ -14,4 +14,12 @@ export class UsuarioService {
   criar(usuario: UsuarioRequest): Observable<Usuario> {
     return this.http.post<Usuario>('/usuarios', usuario);
   }
+
+  alterarAtivo(id: number, ativo: boolean): Observable<Usuario> {
+    return this.http.put<Usuario>(`/usuarios/${id}/ativo`, { ativo });
+  }
+
+  deletar(id: number): Observable<void> {
+    return this.http.delete<void>(`/usuarios/${id}`);
+  }
 }

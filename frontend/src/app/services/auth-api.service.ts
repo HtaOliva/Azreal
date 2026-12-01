@@ -24,4 +24,8 @@ export class AuthApiService {
   aceitarTermo(payload: AceiteTermoRequest): Observable<AceiteTermoResponse> {
     return this.http.post<AceiteTermoResponse>('/termos/aceite', payload);
   }
+
+  excluirMinhaConta(): Observable<void> {
+    return this.http.delete<void>('/me');
+  }
 }
