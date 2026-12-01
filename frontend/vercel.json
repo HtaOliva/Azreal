@@ -53,6 +53,18 @@
       "destination": "https://azreal-backend.vercel.app/registros-poc/:path*"
     },
     {
+      "source": "/pocs/:path*",
+      "destination": "https://azreal-backend.vercel.app/pocs/:path*"
+    },
+    {
+      "source": "/temas/:path*",
+      "destination": "https://azreal-backend.vercel.app/temas/:path*"
+    },
+    {
+      "source": "/regras/:path*",
+      "destination": "https://azreal-backend.vercel.app/regras/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
