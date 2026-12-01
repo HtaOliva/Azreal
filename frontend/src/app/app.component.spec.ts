@@ -124,6 +124,15 @@ describe('Azreal App Shell & Core Services', () => {
     expect(auth.isAuthenticated()).toBe(false);
   });
 
+  it('should resolve all lazy-loaded route components in app.routes.ts', async () => {
+    const lazyRoutes = routes.filter((r) => typeof r.loadComponent === 'function');
+    expect(lazyRoutes.length).toBeGreaterThanOrEqual(9);
+    for (const route of lazyRoutes) {
+      const resolved = await route.loadComponent!();
+      expect(resolved).toBeDefined();
+    }
+  });
+
   it('should instantiate SlotsBannerComponent and calculate slot counts correctly', () => {
     const injector = createEnvironmentInjector([], Injector.NULL);
     const banner = runInInjectionContext(injector, () => new SlotsBannerComponent());
