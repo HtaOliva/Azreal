@@ -39,6 +39,12 @@ public class AmbienteValidacaoService {
         if (!aceiteTermoService.existe(request.aceiteTermoId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Aceite de termos obrigatorio");
         }
+        AmbienteValidacaoRepository repo = repository();
+        if (emailJaCadastrado(repo, request.emailContato())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ja existe um ambiente cadastrado com este e-mail.");
+        }
         AmbienteValidacao ambiente = new AmbienteValidacao();
         ambiente.setRazaoSocial(request.razaoSocial());
         ambiente.setNomeFantasia(request.nomeFantasia());
@@ -54,13 +60,22 @@ public class AmbienteValidacaoService {
             ambiente.setLinkedinUrl(request.linkedinUrl());
         }
 
-        AmbienteValidacaoRepository repo = repository();
         if (repo != null) {
             ambiente = repo.save(ambiente);
         } else {
             memory.put(ambiente.getId(), ambiente);
         }
         return toResponse(ambiente);
+    }
+
+    private boolean emailJaCadastrado(AmbienteValidacaoRepository repo, String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        if (repo != null) {
+            return repo.findByEmailContato(email).isPresent();
+        }
+        return memory.values().stream().anyMatch(a -> email.equalsIgnoreCase(a.getEmailContato()));
     }
 
     private AmbienteValidacao obterPorId(UUID id) {
