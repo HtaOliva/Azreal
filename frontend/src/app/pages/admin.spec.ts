@@ -13,6 +13,7 @@ import { RegraPlataformaService } from '../services/regra-plataforma.service';
 import { TemaService } from '../services/tema.service';
 import { ToastService } from '../services/toast.service';
 import { UsuarioService } from '../services/usuario.service';
+import { AuditTimelineComponent } from '../components/audit-timeline.component';
 import { AdminComponent } from './admin.component';
 
 function setupAdmin(overrides?: {
@@ -269,5 +270,11 @@ describe('AdminComponent', () => {
     expect(comp.formatDataHora(undefined)).toBe('-');
     expect(comp.formatDataHora('not-a-date')).toBe('not-a-date');
     expect(comp.formatDataHora('2026-05-10T14:30:00Z')).toContain(' às ');
+
+    const timeline = runInInjectionContext(
+      createEnvironmentInjector([], Injector.NULL),
+      () => new AuditTimelineComponent()
+    );
+    expect(timeline['formatDataHora'](undefined)).toBe('-');
   });
 });

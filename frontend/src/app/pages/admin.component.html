@@ -288,29 +288,7 @@
       @if (auditoriaConsultada() && auditoriaEventos().length === 0) {
         <p class="page-subtitle">Nenhum registro de auditoria encontrado para este identificador.</p>
       } @else if (auditoriaEventos().length > 0) {
-        <ol class="audit-timeline">
-          @for (item of auditoriaEventos(); track item.id) {
-            <li class="audit-item">
-              <div class="audit-header">
-                <span class="badge badge-lavender">
-                  @if (item.statusAnterior && item.statusNovo) {
-                    {{ item.statusAnterior }} → {{ item.statusNovo }}
-                  } @else {
-                    {{ item.acao }}
-                  }
-                </span>
-                <span class="audit-time">{{ formatDataHora(item.dataHora) }}</span>
-              </div>
-              <p class="audit-action"><strong>{{ item.acao }}</strong></p>
-              @if (item.detalhes) {
-                <p class="audit-details">{{ item.detalhes }}</p>
-              }
-              @if (item.usuarioResponsavel) {
-                <p class="audit-user">Responsável: {{ item.usuarioResponsavel }}</p>
-              }
-            </li>
-          }
-        </ol>
+        <app-audit-timeline [eventos]="auditoriaEventos()" />
       }
     </section>
   }

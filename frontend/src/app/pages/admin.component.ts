@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { catchError, forkJoin, of } from 'rxjs';
+import { AuditTimelineComponent } from '../components/audit-timeline.component';
 import { SidebarLayoutComponent } from '../components/sidebar-layout.component';
 import {
   RegistroAuditoriaResponse,
@@ -14,11 +15,12 @@ import { RegraPlataformaService } from '../services/regra-plataforma.service';
 import { TemaService } from '../services/tema.service';
 import { ToastService } from '../services/toast.service';
 import { UsuarioService } from '../services/usuario.service';
+import { formatDataHora } from '../utils/formatters';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [SidebarLayoutComponent, FormsModule],
+  imports: [SidebarLayoutComponent, AuditTimelineComponent, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin.component.html'
 })
@@ -277,18 +279,5 @@ export class AdminComponent implements OnInit {
       });
   }
 
-  formatDataHora(dateStr?: string): string {
-    if (!dateStr) return '-';
-    try {
-      const d = new Date(dateStr);
-      if (Number.isNaN(d.getTime())) return dateStr;
-      return (
-        d.toLocaleDateString('pt-BR') +
-        ' às ' +
-        d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-      );
-    } catch {
-      return dateStr;
-    }
-  }
+  readonly formatDataHora = formatDataHora;
 }

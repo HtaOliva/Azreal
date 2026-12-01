@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
+import { AuditTimelineComponent } from '../components/audit-timeline.component';
 import { SidebarLayoutComponent } from '../components/sidebar-layout.component';
 import {
   AvaliacaoMatchResponse,
@@ -18,11 +19,12 @@ import { AuthService } from '../services/auth.service';
 import { PropostaPocService } from '../services/proposta-poc.service';
 import { RegistroPocService } from '../services/registro-poc.service';
 import { ToastService } from '../services/toast.service';
+import { formatAvaliacao, formatData, formatDataHora } from '../utils/formatters';
 
 @Component({
   selector: 'app-pocs-trajetoria',
   standalone: true,
-  imports: [SidebarLayoutComponent, FormsModule, RouterLink],
+  imports: [SidebarLayoutComponent, AuditTimelineComponent, FormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pocs-trajetoria.component.html'
 })
@@ -409,43 +411,9 @@ export class PocsTrajetoriaComponent implements OnInit {
     }
   }
 
-  formatAvaliacao(avaliacao?: AvaliacaoMetrica): string {
-    switch (avaliacao) {
-      case 'ATENDEU_TOTALMENTE':
-        return 'Atendeu totalmente';
-      case 'ATENDEU_PARCIALMENTE':
-        return 'Atendeu parcialmente';
-      case 'NAO_ATINGIU_METRICA':
-        return 'Não atingiu métrica';
-      default:
-        return '-';
-    }
-  }
-
-  formatData(dateStr?: string): string {
-    if (!dateStr) return '-';
-    try {
-      const d = new Date(dateStr);
-      return Number.isNaN(d.getTime()) ? dateStr : d.toLocaleDateString('pt-BR');
-    } catch {
-      return dateStr;
-    }
-  }
-
-  formatDataHora(dateStr?: string): string {
-    if (!dateStr) return '-';
-    try {
-      const d = new Date(dateStr);
-      if (Number.isNaN(d.getTime())) return dateStr;
-      return (
-        d.toLocaleDateString('pt-BR') +
-        ' às ' +
-        d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-      );
-    } catch {
-      return dateStr;
-    }
-  }
+  readonly formatAvaliacao = formatAvaliacao;
+  readonly formatData = formatData;
+  readonly formatDataHora = formatDataHora;
 
   obterDataFim(termo: TermoPilotoResponse): string {
     if (termo.dataFim) {

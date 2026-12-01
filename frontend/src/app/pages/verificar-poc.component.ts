@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AvaliacaoMetrica, RegistroOficialPocResponse } from '../models/azreal.model';
+import { RegistroOficialPocResponse } from '../models/azreal.model';
 import { RegistroPocService } from '../services/registro-poc.service';
+import { formatAvaliacao, formatData } from '../utils/formatters';
 
 @Component({
   selector: 'app-verificar-poc',
@@ -58,26 +59,6 @@ export class VerificarPocComponent implements OnInit {
     });
   }
 
-  formatAvaliacao(avaliacao?: AvaliacaoMetrica): string {
-    switch (avaliacao) {
-      case 'ATENDEU_TOTALMENTE':
-        return 'Atendeu totalmente';
-      case 'ATENDEU_PARCIALMENTE':
-        return 'Atendeu parcialmente';
-      case 'NAO_ATINGIU_METRICA':
-        return 'Não atingiu métrica';
-      default:
-        return '-';
-    }
-  }
-
-  formatData(dateStr?: string): string {
-    if (!dateStr) return '-';
-    try {
-      const d = new Date(dateStr);
-      return Number.isNaN(d.getTime()) ? dateStr : d.toLocaleDateString('pt-BR');
-    } catch {
-      return dateStr;
-    }
-  }
+  readonly formatAvaliacao = formatAvaliacao;
+  readonly formatData = formatData;
 }
