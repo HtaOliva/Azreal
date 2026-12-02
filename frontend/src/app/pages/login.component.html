@@ -103,6 +103,11 @@
       <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
     </div>
     <form (ngSubmit)="onRegisterStartup()">
+      @if (modalError()) {
+        <div class="verify-error-box" role="alert" style="margin-bottom: 14px;">
+          <strong>{{ modalError() }}</strong>
+        </div>
+      }
       <div class="form-group">
         <label class="form-label" for="regStartupNome">Nome da Startup</label>
         <input
@@ -156,6 +161,34 @@
           <option value="EM_TESTE">Em Teste Piloto</option>
           <option value="IDEACAO">Ideação</option>
         </select>
+      </div>
+      <div style="display: grid; grid-template-columns: 110px 1fr; gap: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="regStartupUf">UF (Estado)</label>
+          <input
+            id="regStartupUf"
+            name="startupUf"
+            type="text"
+            maxlength="2"
+            class="form-control"
+            required
+            placeholder="PE"
+            [ngModel]="startupUf()"
+            (ngModelChange)="startupUf.set($event)"
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regStartupMunicipio">Município</label>
+          <input
+            id="regStartupMunicipio"
+            name="startupMunicipio"
+            type="text"
+            class="form-control"
+            placeholder="Ex: Recife"
+            [ngModel]="startupMunicipio()"
+            (ngModelChange)="startupMunicipio.set($event)"
+          />
+        </div>
       </div>
       <div class="form-group">
         <span class="form-label">Modalidades de Teste Suportadas</span>
@@ -217,6 +250,11 @@
       <button type="button" class="modal-close" aria-label="Fechar" (click)="closeModal()">X</button>
     </div>
     <form (ngSubmit)="onRegisterAmbiente()">
+      @if (modalError()) {
+        <div class="verify-error-box" role="alert" style="margin-bottom: 14px;">
+          <strong>{{ modalError() }}</strong>
+        </div>
+      }
       <div class="form-group">
         <label class="form-label" for="regAmbienteRazao">Razão Social (Oculto até o aceite)</label>
         <input

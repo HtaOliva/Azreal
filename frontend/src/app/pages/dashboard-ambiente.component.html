@@ -174,6 +174,11 @@
       Sua razão social e contatos ficam ocultos para as startups até você aceitar uma proposta.
     </p>
     <form (ngSubmit)="activeModal() === 'editarDesafio' ? salvarEdicaoDesafio() : publicarDesafio()">
+      @if (modalError()) {
+        <div class="verify-error-box" role="alert" style="margin-bottom: 14px;">
+          <strong>{{ modalError() }}</strong>
+        </div>
+      }
       <div class="form-group">
         <label class="form-label" for="novoDesafioTitulo">Título do Problema Operacional</label>
         <input
