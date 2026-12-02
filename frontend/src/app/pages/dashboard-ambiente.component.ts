@@ -43,6 +43,7 @@ export class DashboardAmbienteComponent implements OnInit {
   >(null);
   protected readonly selectedProposta = signal<PropostaPocResponse | null>(null);
   protected readonly selectedDesafio = signal<DesafioValidacaoResponse | null>(null);
+  protected readonly modalError = signal<string | null>(null);
 
   // Novo / Editar desafio signals (RF05)
   protected readonly novoTitulo = signal<string>('');
@@ -127,6 +128,7 @@ export class DashboardAmbienteComponent implements OnInit {
   }
 
   openNovoDesafio(): void {
+    this.modalError.set(null);
     this.selectedDesafio.set(null);
     this.novoTitulo.set('');
     this.novaDescricao.set('');
@@ -138,6 +140,7 @@ export class DashboardAmbienteComponent implements OnInit {
   }
 
   openEditarDesafio(desafio: DesafioValidacaoResponse): void {
+    this.modalError.set(null);
     this.selectedDesafio.set(desafio);
     this.novoTitulo.set(desafio.titulo || '');
     this.novaDescricao.set(desafio.descricaoProblema || '');
@@ -172,24 +175,30 @@ export class DashboardAmbienteComponent implements OnInit {
   }
 
   closeModal(): void {
+    this.modalError.set(null);
     this.activeModal.set(null);
     this.selectedProposta.set(null);
     this.selectedDesafio.set(null);
   }
 
   publicarDesafio(): void {
+    this.modalError.set(null);
     const titulo = this.novoTitulo().trim();
     const descricaoProblema = this.novaDescricao().trim();
     const ambienteValidacaoId =
       this.authService.entityId() || this.desafios()[0]?.ambienteValidacaoId;
 
     if (!titulo || !descricaoProblema) {
-      this.toastService.show('Informe o título e a descrição do problema operacional.');
+      const msg = 'Informe o título e a descrição do problema operacional.';
+      this.modalError.set(msg);
+      this.toastService.show(msg);
       return;
     }
 
     if (!ambienteValidacaoId) {
-      this.toastService.show('Ambiente de validação não identificado na sessão.');
+      const msg = 'Ambiente de validação não identificado na sessão.';
+      this.modalError.set(msg);
+      this.toastService.show(msg);
       return;
     }
 
@@ -220,17 +229,22 @@ export class DashboardAmbienteComponent implements OnInit {
         },
         error: (err: Error) => {
           this.submitting.set(false);
-          this.toastService.show(err.message || 'Não foi possível publicar o desafio.');
+          const msg = err.message || 'Não foi possível publicar o desafio.';
+          this.modalError.set(msg);
+          this.toastService.show(msg);
         }
       });
   }
 
   salvarEdicaoDesafio(): void {
+    this.modalError.set(null);
     const desafio = this.selectedDesafio();
     const titulo = this.novoTitulo().trim();
     const descricaoProblema = this.novaDescricao().trim();
     if (!desafio || !titulo || !descricaoProblema) {
-      this.toastService.show('Informe o título e a descrição do problema operacional.');
+      const msg = 'Informe o título e a descrição do problema operacional.';
+      this.modalError.set(msg);
+      this.toastService.show(msg);
       return;
     }
 
@@ -256,7 +270,9 @@ export class DashboardAmbienteComponent implements OnInit {
         },
         error: (err: Error) => {
           this.submitting.set(false);
-          this.toastService.show(err.message || 'Não foi possível atualizar o desafio.');
+          const msg = err.message || 'Não foi possível atualizar o desafio.';
+          this.modalError.set(msg);
+          this.toastService.show(msg);
         }
       });
   }

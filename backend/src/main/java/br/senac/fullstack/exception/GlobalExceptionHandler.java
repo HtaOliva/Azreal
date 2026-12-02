@@ -1,6 +1,7 @@
 package br.senac.fullstack.exception;
 
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -78,6 +79,18 @@ public class GlobalExceptionHandler {
         problem.setType(URI.create("urn:problem-type:illegal-argument"));
         problem.setProperty(TIMESTAMP_PROPERTY, Instant.now());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ProblemDetail> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                "Ja existe um registro cadastrado com este e-mail ou identificador."
+        );
+        problem.setTitle("Conflito de Dados");
+        problem.setType(URI.create("urn:problem-type:data-integrity-violation"));
+        problem.setProperty(TIMESTAMP_PROPERTY, Instant.now());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 
     @ExceptionHandler(IllegalStateException.class)

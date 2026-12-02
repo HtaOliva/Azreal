@@ -1,5 +1,9 @@
 package br.senac.fullstack.config;
 
+import br.senac.fullstack.repository.AmbienteValidacaoRepository;
+import br.senac.fullstack.repository.StartupRepository;
+import br.senac.fullstack.repository.UsuarioRepository;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,7 +17,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
@@ -86,9 +89,19 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean
     public UserDetailsManager userDetailsManager() {
-        return new InMemoryUserDetailsManager();
+        return new DatabaseUserDetailsManager(null, null, null);
+    }
+
+    @Bean
+    public UserDetailsManager userDetailsManager(
+            ObjectProvider<UsuarioRepository> usuarioRepositoryProvider,
+            ObjectProvider<StartupRepository> startupRepositoryProvider,
+            ObjectProvider<AmbienteValidacaoRepository> ambienteRepositoryProvider) {
+        return new DatabaseUserDetailsManager(
+                usuarioRepositoryProvider,
+                startupRepositoryProvider,
+                ambienteRepositoryProvider);
     }
 
     @Bean

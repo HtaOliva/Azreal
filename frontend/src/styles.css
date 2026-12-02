@@ -466,6 +466,8 @@ textarea:focus-visible {
 }
 
 .modal-box {
+  position: relative;
+  inset: auto;
   background-color: var(--color-surface);
   color: var(--color-text-main);
   margin: 0;

@@ -32,12 +32,15 @@ export class LoginComponent {
 
   protected readonly activeModal = signal<'startup' | 'ambiente' | null>(null);
   protected readonly registering = signal(false);
+  protected readonly modalError = signal<string | null>(null);
 
   // Startup registration signals
   protected readonly startupNome = signal('');
   protected readonly startupEmail = signal('');
   protected readonly startupSenha = signal('');
   protected readonly startupEstagio = signal<Estagio>('MVP_FUNCIONAL');
+  protected readonly startupUf = signal('PE');
+  protected readonly startupMunicipio = signal('Recife');
   protected readonly startupValidacao = signal('');
   protected readonly startupModalidades = signal<ModalidadeTeste[]>(['REMOTO']);
 
@@ -52,6 +55,7 @@ export class LoginComponent {
   protected readonly ambienteSenha = signal('');
 
   openModal(modal: 'startup' | 'ambiente'): void {
+    this.modalError.set(null);
     this.activeModal.set(modal);
   }
 
@@ -62,6 +66,7 @@ export class LoginComponent {
   }
 
   closeModal(): void {
+    this.modalError.set(null);
     this.activeModal.set(null);
   }
 
@@ -160,19 +165,24 @@ export class LoginComponent {
   }
 
   onRegisterStartup(): void {
+    this.modalError.set(null);
     const nome = this.startupNome().trim();
     const email = this.startupEmail().trim();
     const senha = this.startupSenha();
     const oQuePrecisaValidar = this.startupValidacao().trim();
 
     if (!nome || !email || senha.length < 6 || !oQuePrecisaValidar) {
-      this.toastService.show('Preencha todos os campos obrigatórios (senha mínima de 6 caracteres).');
+      const msg = 'Preencha todos os campos obrigatórios (senha mínima de 6 caracteres).';
+      this.modalError.set(msg);
+      this.toastService.show(msg);
       return;
     }
 
     const modalidades = this.startupModalidades();
     if (modalidades.length === 0) {
-      this.toastService.show('Selecione pelo menos uma modalidade suportada.');
+      const msg = 'Selecione pelo menos uma modalidade suportada.';
+      this.modalError.set(msg);
+      this.toastService.show(msg);
       return;
     }
 
@@ -186,6 +196,8 @@ export class LoginComponent {
             email,
             senha,
             estagioAtual: this.startupEstagio(),
+            ufIbge: this.startupUf().trim().toUpperCase() || 'PE',
+            municipioIbge: this.startupMunicipio().trim() || undefined,
             oQuePrecisaValidar,
             modalidadesSuportadas: modalidades,
             aceiteTermoId: aceite.id
@@ -196,18 +208,22 @@ export class LoginComponent {
         next: (created) => {
           this.registering.set(false);
           this.email.set(created.email);
+          this.password.set(senha);
           this.accessRole.set('startup');
           this.closeModal();
           this.toastService.show(`Perfil de Startup "${created.nome}" criado com sucesso!`);
         },
         error: (err: Error) => {
           this.registering.set(false);
-          this.toastService.show(err.message || 'Não foi possível cadastrar a startup.');
+          const msg = err.message || 'Não foi possível cadastrar a startup.';
+          this.modalError.set(msg);
+          this.toastService.show(msg);
         }
       });
   }
 
   onRegisterAmbiente(): void {
+    this.modalError.set(null);
     const razaoSocial = this.ambienteRazaoSocial().trim();
     const nomeFantasia = (this.ambienteNomeFantasia().trim() || razaoSocial);
     const setor = this.ambienteSetor().trim();
@@ -215,7 +231,9 @@ export class LoginComponent {
     const senha = this.ambienteSenha();
 
     if (!razaoSocial || !setor || !emailContato || senha.length < 6) {
-      this.toastService.show('Preencha todos os campos obrigatórios (senha mínima de 6 caracteres).');
+      const msg = 'Preencha todos os campos obrigatórios (senha mínima de 6 caracteres).';
+      this.modalError.set(msg);
+      this.toastService.show(msg);
       return;
     }
 
@@ -241,13 +259,16 @@ export class LoginComponent {
         next: (created) => {
           this.registering.set(false);
           this.email.set(created.emailContato);
+          this.password.set(senha);
           this.accessRole.set('ambiente');
           this.closeModal();
           this.toastService.show(`Ambiente "${created.nomeFantasia}" cadastrado com sucesso!`);
         },
         error: (err: Error) => {
           this.registering.set(false);
-          this.toastService.show(err.message || 'Não foi possível cadastrar o ambiente.');
+          const msg = err.message || 'Não foi possível cadastrar o ambiente.';
+          this.modalError.set(msg);
+          this.toastService.show(msg);
         }
       });
   }

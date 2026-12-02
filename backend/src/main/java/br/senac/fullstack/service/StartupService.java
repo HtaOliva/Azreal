@@ -43,6 +43,12 @@ public class StartupService {
         if (!aceiteTermoService.existe(request.aceiteTermoId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Aceite de termos obrigatorio");
         }
+        StartupRepository repo = repository();
+        if (emailJaCadastrado(repo, request.email())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ja existe uma startup cadastrada com este e-mail.");
+        }
         Startup startup = new Startup();
         startup.setNome(request.nome());
         startup.setEmail(request.email());
@@ -61,13 +67,22 @@ public class StartupService {
         setIfPresent(request.temasIds(), startup::setTemasIds);
         setIfPresent(request.modalidadesSuportadas(), startup::setModalidadesSuportadas);
 
-        StartupRepository repo = repository();
         if (repo != null) {
             startup = repo.save(startup);
         } else {
             memory.put(startup.getId(), startup);
         }
         return toResponse(startup);
+    }
+
+    private boolean emailJaCadastrado(StartupRepository repo, String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        if (repo != null) {
+            return repo.findByEmail(email).isPresent();
+        }
+        return memory.values().stream().anyMatch(s -> email.equalsIgnoreCase(s.getEmail()));
     }
 
     private Startup obterPorId(UUID id) {
