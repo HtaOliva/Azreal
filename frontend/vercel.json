@@ -97,14 +97,6 @@
       "destination": "https://azreal-backend-beige.vercel.app/registros-poc/:path*"
     },
     {
-      "source": "/pocs",
-      "destination": "https://azreal-backend-beige.vercel.app/pocs"
-    },
-    {
-      "source": "/pocs/:path*",
-      "destination": "https://azreal-backend-beige.vercel.app/pocs/:path*"
-    },
-    {
       "source": "/temas",
       "destination": "https://azreal-backend-beige.vercel.app/temas"
     },
