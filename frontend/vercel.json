@@ -6,63 +6,63 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://azreal-backend.vercel.app/api/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/api/:path*"
     },
     {
       "source": "/auth/:path*",
-      "destination": "https://azreal-backend.vercel.app/auth/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/auth/:path*"
     },
     {
       "source": "/me",
-      "destination": "https://azreal-backend.vercel.app/me"
+      "destination": "https://azreal-backend-beige.vercel.app/me"
     },
     {
       "source": "/usuarios/:path*",
-      "destination": "https://azreal-backend.vercel.app/usuarios/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/usuarios/:path*"
     },
     {
       "source": "/startups/:path*",
-      "destination": "https://azreal-backend.vercel.app/startups/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/startups/:path*"
     },
     {
       "source": "/ambientes-validacao/:path*",
-      "destination": "https://azreal-backend.vercel.app/ambientes-validacao/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/ambientes-validacao/:path*"
     },
     {
       "source": "/desafios/:path*",
-      "destination": "https://azreal-backend.vercel.app/desafios/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/desafios/:path*"
     },
     {
       "source": "/matchmaking/:path*",
-      "destination": "https://azreal-backend.vercel.app/matchmaking/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/matchmaking/:path*"
     },
     {
       "source": "/propostas-poc/:path*",
-      "destination": "https://azreal-backend.vercel.app/propostas-poc/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/propostas-poc/:path*"
     },
     {
       "source": "/termos/:path*",
-      "destination": "https://azreal-backend.vercel.app/termos/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/termos/:path*"
     },
     {
       "source": "/termos-piloto/:path*",
-      "destination": "https://azreal-backend.vercel.app/termos-piloto/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/termos-piloto/:path*"
     },
     {
       "source": "/registros-poc/:path*",
-      "destination": "https://azreal-backend.vercel.app/registros-poc/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/registros-poc/:path*"
     },
     {
       "source": "/pocs/:path*",
-      "destination": "https://azreal-backend.vercel.app/pocs/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/pocs/:path*"
     },
     {
       "source": "/temas/:path*",
-      "destination": "https://azreal-backend.vercel.app/temas/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/temas/:path*"
     },
     {
       "source": "/regras/:path*",
-      "destination": "https://azreal-backend.vercel.app/regras/:path*"
+      "destination": "https://azreal-backend-beige.vercel.app/regras/:path*"
     },
     {
       "source": "/(.*)",
